@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steam Card ROI Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14; --bg2:#13161d; --bg3:#1a1e28; --border:#2a2f3d;
+  --text:#c8cdd8; --muted:#5a6070;
+  --accent:#4fffb0; --accent2:#00c9ff; --warn:#ffb347; --danger:#ff5f6d;
+  --mono:'Space Mono',monospace; --sans:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);pointer-events:none;z-index:1000}
+
+/* Header */
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:16px;height:52px;position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.logo{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.header-right{display:flex;gap:12px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.hstat{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.hstat-val{color:var(--accent);font-weight:700}
+
+/* Scanner status bar */
+#scanner-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:8px 24px;display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:11px;min-height:36px}
+#scanner-bar.scanning{border-bottom-color:rgba(79,255,176,.3)}
+.scan-indicator{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.scan-indicator.active{background:var(--accent);animation:pulse .8s ease-in-out infinite}
+.scan-indicator.error{background:var(--danger)}
+#scan-phase{color:var(--accent);min-width:60px}
+#scan-current{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#scan-counters{color:var(--text);white-space:nowrap}
+.scanner-btns{display:flex;gap:8px;flex-shrink:0}
+.btn{font-family:var(--mono);font-size:10px;background:transparent;border:1px solid;padding:4px 12px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;transition:all .15s;white-space:nowrap}
+.btn-start{border-color:var(--accent);color:var(--accent)}
+.btn-start:hover{background:var(--accent);color:var(--bg)}
+.btn-stop{border-color:var(--danger);color:var(--danger)}
+.btn-stop:hover{background:var(--danger);color:var(--bg)}
+.btn-clear{border-color:var(--muted);color:var(--muted)}
+.btn-clear:hover{border-color:var(--warn);color:var(--warn)}
+.btn:disabled{opacity:.35;pointer-events:none}
+#new-badge{font-family:var(--mono);font-size:10px;background:var(--accent);color:var(--bg);padding:2px 8px;font-weight:700;animation:flash .4s ease;display:none}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Progress bar */
+#prog-wrap{height:2px;background:var(--bg3);overflow:hidden}
+#prog-bar{height:100%;background:var(--accent);width:0%;transition:width .5s;display:none}
+#prog-bar.indeterminate{animation:indet 1.4s ease-in-out infinite;width:30%!important}
+@keyframes indet{0%{margin-left:0;width:30%}50%{margin-left:70%;width:30%}100%{margin-left:0;width:30%}}
+
+/* Controls */
+.controls{padding:14px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);background:var(--bg2)}
+.filter-group{display:flex;align-items:center;gap:7px}
+.filter-label{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+select,input[type=range]{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:5px 9px;font-family:var(--mono);font-size:11px;outline:none;cursor:pointer}
+select:focus{border-color:var(--accent)}
+input[type=range]{padding:0;width:100px;accent-color:var(--accent)}
+.fval{font-family:var(--mono);font-size:11px;color:var(--accent);min-width:38px}
+
+/* Stats bar */
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
+.stat-card{background:var(--bg2);padding:14px 20px}
+.stat-label{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.stat-value{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent);line-height:1}
+.stat-value.neutral{color:var(--text)} .stat-value.warn{color:var(--warn)}
+
+/* Table */
+.table-wrap{padding:20px 24px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--text)} thead th.active{color:var(--accent)}
+thead th .sa{display:inline-block;margin-left:3px;opacity:.4} thead th.active .sa{opacity:1}
+tbody tr{border-bottom:1px solid rgba(42,47,61,.5);transition:background .1s}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+td{padding:12px 10px;vertical-align:middle}
+
+/* NEW row highlight */
+@keyframes newrow{0%{background:rgba(79,255,176,.12)}100%{background:transparent}}
+tr.new-item{animation:newrow 2s ease-out forwards}
+
+/* Game cell */
+.game-info{display:flex;align-items:center;gap:10px}
+.game-thumb{width:58px;height:27px;object-fit:cover;background:var(--bg3);flex-shrink:0;border:1px solid var(--border)}
+.game-name{font-weight:500;color:var(--text);max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-link{color:inherit;text-decoration:none} .game-link:hover .game-name{color:var(--accent2)}
+.badge{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border:1px solid}
+.badge-game{color:var(--accent2);border-color:var(--accent2)} .badge-bundle{color:var(--warn);border-color:var(--warn)}
+.mono{font-family:var(--mono);font-size:12px}
+.price-num{color:var(--text)} .income-num{color:var(--accent)} .cards-num{color:var(--accent2)} .disc-num{color:var(--danger);font-weight:700}
+.roi-cell{display:flex;align-items:center;gap:8px}
+.roi-bar-wrap{width:70px;height:3px;background:var(--bg3);flex-shrink:0}
+.roi-bar-fill{height:100%;background:var(--accent);transition:width .4s}
+.roi-bar-fill.warn{background:var(--warn)} .roi-bar-fill.danger{background:var(--danger)}
+.roi-num{font-family:var(--mono);font-size:13px;font-weight:700;min-width:50px}
+.roi-num.high{color:var(--accent)} .roi-num.mid{color:var(--warn)} .roi-num.low{color:var(--muted)}
+
+/* Bundle expand */
+.bundle-row{cursor:pointer} .bundle-row:hover{background:rgba(255,183,71,.04)!important}
+.expand-arrow{display:inline-block;font-size:10px;color:var(--warn);margin-right:5px;transition:transform .2s;font-family:var(--mono)}
+.bundle-row.open .expand-arrow{transform:rotate(90deg)}
+.bundle-games-row{display:none} .bundle-games-row.open{display:table-row}
+.bundle-games-row td{padding:0;background:rgba(255,183,71,.03);border-bottom:1px solid rgba(255,183,71,.15)}
+.bundle-games-inner{padding:8px 16px 16px 50px}
+.bundle-summary{display:flex;gap:18px;padding:8px 0 12px;border-bottom:1px solid var(--border);margin-bottom:8px;flex-wrap:wrap}
+.bsum-item{display:flex;flex-direction:column;gap:2px}
+.bsum-label{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.bsum-val{font-family:var(--mono);font-size:12px;font-weight:700}
+.bundle-game-list{display:flex;flex-direction:column;gap:3px}
+.bg-item{display:grid;grid-template-columns:44px 1fr 60px 80px 80px 90px;gap:7px;align-items:center;padding:5px 7px;border-radius:4px;transition:background .1s}
+.bg-item:hover{background:rgba(255,255,255,.03)} .bg-item.no-cards{opacity:.4}
+.bg-thumb{width:44px;height:20px;object-fit:cover;background:var(--bg3);border:1px solid var(--border)}
+.bg-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-name a{color:var(--text);text-decoration:none} .bg-name a:hover{color:var(--accent2)}
+.bg-cards{font-family:var(--mono);font-size:11px;color:var(--accent2)}
+.bg-income{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.bg-roi{font-family:var(--mono);font-size:11px;font-weight:700}
+.bg-no-cards{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.bg-header{display:grid;grid-template-columns:44px 1fr 60px 80px 80px 90px;gap:7px;padding:3px 7px 6px;border-bottom:1px solid var(--border);margin-bottom:3px}
+.bg-header span{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+
+/* Empty state */
+.empty-state{text-align:center;padding:60px 24px;color:var(--muted)}
+.empty-title{font-family:var(--mono);font-size:15px;margin-bottom:10px;color:var(--text)}
+.empty-hint{font-size:13px;margin-bottom:24px}
+.load-btn{font-family:var(--mono);font-size:12px;background:var(--accent);color:var(--bg);border:none;padding:11px 26px;cursor:pointer;font-weight:700;letter-spacing:.06em;text-transform:uppercase;transition:opacity .15s}
+.load-btn:hover{opacity:.85}
+
+::-webkit-scrollbar{width:5px;height:5px} ::-webkit-scrollbar-track{background:var(--bg2)} ::-webkit-scrollbar-thumb{background:var(--border)} ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-dot"></div>Steam Card ROI Monitor</div>
+  <div class="header-right">
+    <div class="hstat">Игр: <span class="hstat-val" id="h-total">—</span></div>
+    <div class="hstat">≥90% ROI: <span class="hstat-val" id="h-profitable">—</span></div>
+    <div class="hstat">Ср. ROI: <span class="hstat-val" id="h-avg-roi">—</span></div>
+    <div class="hstat" id="h-updated-wrap" style="display:none">Обновлено: <span class="hstat-val" id="h-updated">—</span></div>
+  </div>
+</header>
+
+<!-- Scanner status bar -->
+<div id="scanner-bar">
+  <div class="scan-indicator" id="scan-dot"></div>
+  <span id="scan-phase" style="color:var(--muted)">idle</span>
+  <span id="scan-current" style="color:var(--muted)">Нажмите ▶ Старт для поиска игр</span>
+  <span id="scan-counters"></span>
+  <span id="new-badge">+NEW</span>
+  <div class="scanner-btns">
+    <button class="btn btn-start" id="btn-start" onclick="startScanner()">▶ Старт</button>
+    <button class="btn btn-stop"  id="btn-stop"  onclick="stopScanner()" disabled>■ Стоп</button>
+    <button class="btn btn-clear" id="btn-clear" onclick="clearData()">✕ Очистить</button>
+  </div>
+</div>
+<div id="prog-wrap"><div id="prog-bar"></div></div>
+
+<!-- Controls -->
+<div class="controls">
+  <div class="filter-group">
+    <span class="filter-label">Тип</span>
+    <select id="filter-type" onchange="loadData()">
+      <option value="all">Все</option>
+      <option value="games">Игры</option>
+      <option value="bundles">Бандлы</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Сортировка</span>
+    <select id="sort-by" onchange="loadData()">
+      <option value="roi">ROI %</option>
+      <option value="card_income">Доход с карт</option>
+      <option value="price">Цена ↑</option>
+      <option value="discount">Скидка %</option>
+      <option value="card_count">Карточек</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Мин. ROI</span>
+    <input type="range" id="min-roi" min="0" max="100" step="5" value="0" oninput="document.getElementById('roi-lbl').textContent=this.value+'%';loadData()">
+    <span class="fval" id="roi-lbl">0%</span>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Макс. $</span>
+    <input type="range" id="max-price" min="0" max="20" step="0.5" value="20" oninput="document.getElementById('price-lbl').textContent=this.value==20?'любая':'$'+this.value;loadData()">
+    <span class="fval" id="price-lbl">любая</span>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stat-card"><div class="stat-label">Найдено игр</div><div class="stat-value neutral" id="s-total">—</div></div>
+  <div class="stat-card"><div class="stat-label">Окупаются ≥90%</div><div class="stat-value" id="s-profitable">—</div></div>
+  <div class="stat-card"><div class="stat-label">Средний ROI</div><div class="stat-value warn" id="s-avg">—</div></div>
+  <div class="stat-card"><div class="stat-label">Лучший ROI</div><div class="stat-value" id="s-top">—</div></div>
+  <div class="stat-card"><div class="stat-label">Проверено</div><div class="stat-value neutral" id="s-checked">—</div></div>
+</div>
+
+<!-- Table -->
+<div class="table-wrap">
+  <div class="empty-state" id="empty-state">
+    <div class="empty-title">// База пуста</div>
+    <div class="empty-hint">Нажми ▶ Старт — сканер будет искать игры постоянно<br>и добавлять их по мере нахождения.</div>
+    <button class="load-btn" onclick="startScanner()">▶ Начать сканирование</button>
+  </div>
+  <table id="games-table" style="display:none">
+    <thead>
+      <tr>
+        <th onclick="setSortBy('name')">Игра <span class="sa">↕</span></th>
+        <th>Тип</th>
+        <th onclick="setSortBy('price')">Цена <span class="sa">↕</span></th>
+        <th onclick="setSortBy('discount')">Скидка <span class="sa">↕</span></th>
+        <th onclick="setSortBy('card_count')">Карт <span class="sa">↕</span></th>
+        <th>Ср. цена</th>
+        <th onclick="setSortBy('card_income')">Доход <span class="sa">↕</span></th>
+        <th onclick="setSortBy('roi')" class="active">ROI % <span class="sa">↓</span></th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<script>
+let allItems = [];
+let scannerRunning = false;
+let sse = null;
+let newItemsBuffer = [];
+let renderTimer = null;
+
+// ---- SSE ----
+function connectSSE() {
+  if (sse) sse.close();
+  sse = new EventSource('/api/events');
+  sse.onmessage = e => {
+    const msg = JSON.parse(e.data);
+    handleEvent(msg);
+  };
+  sse.onerror = () => {
+    setTimeout(connectSSE, 3000);
+  };
+}
+
+function handleEvent(msg) {
+  switch (msg.type) {
+    case 'status':
+      updateScanBar(msg);
+      break;
+    case 'checking':
+      document.getElementById('scan-current').textContent = msg.name;
+      document.getElementById('s-checked').textContent = msg.checked;
+      break;
+    case 'game_found':
+    case 'bundle_found':
+      onNewItem(msg.item);
+      break;
+    case 'done':
+      setScannerUI(false);
+      loadData();
+      loadStats();
+      break;
+    case 'error':
+      setScannerUI(false);
+      document.getElementById('scan-current').textContent = 'Ошибка: ' + msg.msg;
+      document.getElementById('scan-dot').className = 'scan-indicator error';
+      break;
+  }
+}
+
+function onNewItem(item) {
+  newItemsBuffer.push(item);
+  // Debounce renders — update table at most every 2s
+  if (!renderTimer) {
+    renderTimer = setTimeout(() => {
+      flushNewItems();
+      renderTimer = null;
+    }, 2000);
+  }
+  // Show +NEW badge
+  const badge = document.getElementById('new-badge');
+  badge.style.display = 'inline';
+  badge.style.animation = 'none';
+  badge.offsetHeight; // reflow
+  badge.style.animation = 'flash .4s ease';
+  setTimeout(() => badge.style.display = 'none', 1500);
+
+  loadStats();
+}
+
+function flushNewItems() {
+  if (!newItemsBuffer.length) return;
+  newItemsBuffer.forEach(item => {
+    // Update allItems
+    const idx = allItems.findIndex(g => g.appid === item.appid && g.type === item.type);
+    if (idx >= 0) allItems[idx] = item;
+    else allItems.push(item);
+  });
+  newItemsBuffer = [];
+  renderTable(filterSort(allItems));
+}
+
+// ---- Scanner controls ----
+async function startScanner() {
+  const r = await fetch('/api/scanner/start', {method:'POST'});
+  const d = await r.json();
+  if (d.ok) {
+    setScannerUI(true);
+    connectSSE();
+  }
+}
+
+async function stopScanner() {
+  await fetch('/api/scanner/stop', {method:'POST'});
+  setScannerUI(false);
+  document.getElementById('scan-current').textContent = 'Остановлен';
+}
+
+async function clearData() {
+  if (scannerRunning) { alert('Сначала остановите сканер'); return; }
+  if (!confirm('Очистить все данные?')) return;
+  await fetch('/api/scanner/clear', {method:'POST'});
+  allItems = [];
+  renderTable([]);
+  loadStats();
+  document.getElementById('scan-current').textContent = 'База очищена';
+}
+
+function setScannerUI(running) {
+  scannerRunning = running;
+  document.getElementById('btn-start').disabled = running;
+  document.getElementById('btn-stop').disabled  = !running;
+  document.getElementById('btn-clear').disabled = running;
+  const dot  = document.getElementById('scan-dot');
+  const bar  = document.getElementById('prog-bar');
+  dot.className = 'scan-indicator' + (running ? ' active' : '');
+  if (running) {
+    bar.style.display = 'block';
+    bar.classList.add('indeterminate');
+  } else {
+    bar.classList.remove('indeterminate');
+    bar.style.display = 'none';
+  }
+}
+
+function updateScanBar(msg) {
+  const phaseMap = {games: 'игры', bundles: 'бандлы'};
+  document.getElementById('scan-phase').textContent = phaseMap[msg.phase] || msg.phase;
+  if (msg.found !== undefined) {
+    document.getElementById('scan-counters').textContent =
+      `найдено: ${msg.found}  проверено: ${msg.checked||0}`;
+  }
+  if (msg.page && msg.total) {
+    const pct = Math.round(msg.page / msg.total * 100);
+    const bar = document.getElementById('prog-bar');
+    bar.classList.remove('indeterminate');
+    bar.style.width = pct + '%';
+  }
+}
+
+// ---- Data ----
+async function loadData() {
+  const type   = document.getElementById('filter-type').value;
+  const sort   = document.getElementById('sort-by').value;
+  const minRoi = document.getElementById('min-roi').value;
+  const maxP   = document.getElementById('max-price').value;
+  const r = await fetch(`/api/games?type=${type}&sort=${sort}&min_roi=${minRoi}&max_price=${maxP}`);
+  const data = await r.json();
+  allItems = data.items || [];
+  renderTable(allItems);
+  if (data.last_updated) {
+    const d = new Date(data.last_updated);
+    document.getElementById('h-updated').textContent = d.toLocaleString('ru-RU');
+    document.getElementById('h-updated-wrap').style.display = 'flex';
+  }
+}
+
+async function loadStats() {
+  const r = await fetch('/api/stats');
+  const s = await r.json();
+  document.getElementById('h-total').textContent      = s.total||'—';
+  document.getElementById('h-profitable').textContent = s.profitable||'—';
+  document.getElementById('h-avg-roi').textContent    = s.avg_roi ? s.avg_roi+'%' : '—';
+  document.getElementById('s-total').textContent      = s.total||'—';
+  document.getElementById('s-profitable').textContent = s.profitable||'—';
+  document.getElementById('s-avg').textContent        = s.avg_roi ? s.avg_roi+'%' : '—';
+}
+
+function filterSort(items) {
+  const sort   = document.getElementById('sort-by').value;
+  const minRoi = +document.getElementById('min-roi').value;
+  const maxP   = +document.getElementById('max-price').value;
+  const type   = document.getElementById('filter-type').value;
+  let out = items.filter(g =>
+    (type==='all' || g.type===type.replace('s','')) &&
+    (g.roi||0) >= minRoi &&
+    (maxP>=20 || (g.price||999) <= maxP)
+  );
+  const rev = !['name','price'].includes(sort);
+  out.sort((a,b) => rev ? (b[sort]||0)-(a[sort]||0) : (a[sort]||0)-(b[sort]||0));
+  return out;
+}
+
+// ---- Render ----
+function rcls(roi){ return roi>=80?'high':roi>=40?'mid':'low'; }
+function bcls(roi){ return roi>=80?'':roi>=40?'warn':'danger'; }
+
+function roiCell(roi) {
+  const bw = Math.min(roi,100);
+  return `<div class="roi-cell"><div class="roi-bar-wrap"><div class="roi-bar-fill ${bcls(roi)}" style="width:${bw}%"></div></div><span class="roi-num ${rcls(roi)}">${roi.toFixed(1)}%</span></div>`;
+}
+
+function renderBundleGames(games) {
+  if (!games||!games.length) return '<div style="color:var(--muted);font-size:12px;padding:8px">Нет данных</div>';
+  const wc = games.filter(g=>g.card_count>0);
+  const nc = games.filter(g=>g.card_count===0);
+  const inc = wc.reduce((s,g)=>s+(g.card_income||0),0);
+  const tc  = wc.reduce((s,g)=>s+(g.card_count||0),0);
+  const summary = `<div class="bundle-summary">
+    <div class="bsum-item"><span class="bsum-label">Всего игр</span><span class="bsum-val" style="color:var(--text)">${games.length}</span></div>
+    <div class="bsum-item"><span class="bsum-label">С карточками</span><span class="bsum-val" style="color:var(--accent2)">${wc.length}</span></div>
+    <div class="bsum-item"><span class="bsum-label">Без карточек</span><span class="bsum-val" style="color:var(--muted)">${nc.length}</span></div>
+    <div class="bsum-item"><span class="bsum-label">Всего карт</span><span class="bsum-val" style="color:var(--accent2)">${tc}</span></div>
+    <div class="bsum-item"><span class="bsum-label">Доход с карт</span><span class="bsum-val" style="color:var(--accent)">$${inc.toFixed(3)}</span></div>
+  </div>`;
+  const header = `<div class="bg-header"><span></span><span>Игра</span><span>Карт</span><span>Ср. цена</span><span>Доход</span><span>ROI</span></div>`;
+  const rows = games.map(g => {
+    const img = `<img class="bg-thumb" src="${g.image}" loading="lazy" onerror="this.style.display='none'">`;
+    if (!g.card_count) return `<div class="bg-item no-cards">${img}<div class="bg-name"><a href="${g.url}" target="_blank">${esc(g.name)}</a></div><span class="bg-no-cards">нет карт</span><span></span><span></span><span></span></div>`;
+    return `<div class="bg-item">${img}<div class="bg-name"><a href="${g.url}" target="_blank">${esc(g.name)}</a></div><span class="bg-cards">${g.card_count}</span><span class="mono" style="font-size:11px">$${(g.avg_card_price||0).toFixed(3)}</span><span class="bg-income">$${(g.card_income||0).toFixed(3)}</span><span class="bg-roi ${rcls(g.roi||0)}">${(g.roi||0).toFixed(1)}%</span></div>`;
+  }).join('');
+  return summary + header + `<div class="bundle-game-list">${rows}</div>`;
+}
+
+function renderTable(items, highlightNew = false) {
+  const tbody = document.getElementById('tbody');
+  const table = document.getElementById('games-table');
+  const empty = document.getElementById('empty-state');
+
+  if (!items||!items.length) {
+    table.style.display='none'; empty.style.display='block';
+    document.getElementById('s-total').textContent='0';
+    return;
+  }
+  empty.style.display='none'; table.style.display='table';
+
+  const topRoi = Math.max(...items.map(g=>g.roi||0));
+  document.getElementById('s-total').textContent = items.length;
+  document.getElementById('s-profitable').textContent = items.filter(g=>(g.roi||0)>=90).length;
+  const avg = items.reduce((s,g)=>s+(g.roi||0),0)/items.length;
+  document.getElementById('s-avg').textContent = avg.toFixed(1)+'%';
+  document.getElementById('s-top').textContent = topRoi.toFixed(1)+'%';
+
+  let html = '';
+  items.forEach((g,idx) => {
+    const roi = g.roi||0;
+    const isBundle = g.type==='bundle';
+    const arrow = isBundle ? `<span class="expand-arrow">▶</span>` : '';
+    const img = g.image ? `<img class="game-thumb" src="${g.image}" loading="lazy" onerror="this.style.display='none'">` : '';
+    const disc = g.discount ? `<span class="mono disc-num">-${g.discount}%</span>` : `<span class="mono" style="color:var(--muted)">—</span>`;
+    const gc = isBundle&&g.game_count ? `<span style="font-size:10px;color:var(--muted);margin-left:5px;font-family:var(--mono)">${g.game_count} игр</span>` : '';
+    const nameCell = isBundle
+      ? `<span class="game-name">${esc(g.name)}</span>${gc}`
+      : `<a class="game-link" href="${g.url||'#'}" target="_blank"><span class="game-name">${esc(g.name)}</span></a>`;
+
+    html += `<tr class="${isBundle?'bundle-row':''}" ${isBundle?`onclick="toggleBundle(${idx},this)"`:''}><td><div class="game-info">${arrow}${img}<div>${nameCell}</div></div></td><td><span class="badge badge-${g.type}">${isBundle?'Бандл':'Игра'}</span></td><td><span class="mono price-num">$${(g.price||0).toFixed(2)}</span></td><td>${disc}</td><td><span class="mono cards-num">${g.card_count||'—'}</span></td><td><span class="mono">$${(g.avg_card_price||0).toFixed(3)}</span></td><td><span class="mono income-num">$${(g.card_income||0).toFixed(3)}</span></td><td>${roiCell(roi)}</td></tr>`;
+    if (isBundle) html += `<tr class="bundle-games-row" id="bex-${idx}"><td colspan="8"><div class="bundle-games-inner">${renderBundleGames(g.games)}</div></td></tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+function toggleBundle(idx,row) {
+  row.classList.toggle('open');
+  document.getElementById('bex-'+idx).classList.toggle('open');
+}
+
+function setSortBy(col) {
+  document.getElementById('sort-by').value = col;
+  loadData();
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ---- Init ----
+async function init() {
+  await loadData();
+  await loadStats();
+  // Check if scanner is already running
+  const r = await fetch('/api/scanner/status');
+  const s = await r.json();
+  if (s.running) {
+    setScannerUI(true);
+    connectSSE();
+    document.getElementById('scan-current').textContent = s.current || '...';
+    document.getElementById('s-checked').textContent = s.checked;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
