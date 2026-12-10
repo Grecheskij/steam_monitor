@@ -136,6 +136,16 @@
 
 ## Deployment Gotchas
 
+### Hosting Outside Kazakhstan Leaves Every Game Without ROI (Steam behavior)
+- **Symptom:** on a server abroad no card gets a price; the log shows
+  `[pricehistory] got currency 1, expected 37; ignoring`
+- **Cause:** the Steam Market answers anonymous requests in the currency of the caller's IP
+  country and ignores `country`, `currency` and `cc`. Checked 2026-12-10: the same order book
+  gave 44/56 ₸ from the PC and $0.09/$0.12 from abroad, even with `country=KZ&currency=37`.
+  Game prices are fine: the store honors `cc=kz`
+- **Fix:** run on a Kazakh IP — the user's PC with Tailscale Serve (decision 16) or a VPS in
+  Kazakhstan. Railway and Render have no Kazakh region
+
 ### No Production Server Config
 - **Current:** Runs on Flask dev server (fine for localhost)
 - **Issue:** Flask dev server not suitable for internet exposure
@@ -167,6 +177,18 @@
 ---
 
 ## UI/UX Known Issues
+
+### No Narrow-Screen Layout (FIXED in session 6)
+- **Was:** on a 375 px phone the games table was ~1290 px wide and ROI needed sideways
+  scrolling; the header kept its fixed 52 px height while its stats wrapped, so the update
+  time spilled over the status bar. Even at 1280 px the ROI column was cut: `.game-name` is
+  an inline span, so its `max-width:210px` and ellipsis never applied and the longest name
+  made the "Игра" column ~565 px wide
+- **Fix:** `.game-name` is `inline-block` (names truncate at 210 px, full name in `title`);
+  CSS-only `@media` blocks turn rows into cards below 1120 px (decision 17)
+- **Checked 2026-12-10** at 375×812, 844×390, 1024, 1119/1121 and 1280 px on a data copy:
+  no sideways scrolling, card details, status change and a test bundle work; the desktop
+  table is unchanged apart from the truncated names
 
 ### Bundle Expand Shows All Games, Even Paid Ones
 - **Symptom:** "Contain 3 games with cards" but expand shows 5 (2 without cards)

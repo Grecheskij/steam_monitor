@@ -38,4 +38,4 @@ Prices are in KZT (the user's Steam region is Kazakhstan).
 - ✅ Detects price manipulation (filters low-volume cards)
 - ✅ Bundles working (can expand to see card breakdown)
 - ✅ Windows UTF-8 encoding fixed
-- 🚀 Ready for deployment
+- 🖥️ Runs on a PC in Kazakhstan; phones reach it via Tailscale (hosting abroad can't price cards)

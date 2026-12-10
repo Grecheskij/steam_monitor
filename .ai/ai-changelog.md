@@ -126,8 +126,15 @@ Full report: `.ai/audit-2026-12-10.md`.
   ROI 65.5% → 55.2%, instant 40.8%. Costs one extra `orderbook/Load` per sampled card
 - ✅ "✕ Очистить" keeps «Купил / Хочу / Не хочу» in `user_statuses` (approved by the
   user); a game found again gets its status back. The «Лучший ROI» tile resets after a clear
-- ✅ 79 offline unit tests (`tests/`), checked against deliberately broken copies
-- ✅ Docs: decisions 4, 11–14; known issues; architecture; this file
+- ✅ Hosting checked: the Market answers in the currency of the caller's IP country, so on
+  Railway/Render (no Kazakh region) every game would stay without ROI. Phones reach the PC
+  through Tailscale Serve instead (decision 16, the user's choice); README's Railway/Render
+  steps are replaced with the reason
+- ✅ Narrow screens (approved by the user): below 1120 px each row is a card, CSS only
+  (decision 17). Long names now truncate at 210 px as the styles intended, which also
+  stops the ROI column being cut at 1280 px
+- ✅ 81 offline unit tests (`tests/`), checked against deliberately broken copies
+- ✅ Docs: decisions 4, 11–17; known issues; architecture; this file
 
 ### Changed Files
 - `scraper.py`, `app.py`, `templates/index.html`, `tests/*`, `.ai/*`, `README.md`

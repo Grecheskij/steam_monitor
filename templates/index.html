@@ -111,7 +111,7 @@ tr.new-item{animation:newrow 2s ease-out forwards}
 /* Game cell */
 .game-info{display:flex;align-items:center;gap:10px}
 .game-thumb{width:58px;height:27px;object-fit:cover;background:var(--bg3);flex-shrink:0;border:1px solid var(--border)}
-.game-name{font-weight:500;color:var(--text);max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-name{display:inline-block;vertical-align:top;font-weight:500;color:var(--text);max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .game-link{color:inherit;text-decoration:none} .game-link:hover .game-name{color:var(--accent2)}
 .badge{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border:1px solid}
 .badge-game{color:var(--accent2);border-color:var(--accent2)} .badge-bundle{color:var(--warn);border-color:var(--warn)}
@@ -205,6 +205,104 @@ tr.new-item{animation:newrow 2s ease-out forwards}
 .load-btn:hover{opacity:.85}
 
 ::-webkit-scrollbar{width:5px;height:5px} ::-webkit-scrollbar-track{background:var(--bg2)} ::-webkit-scrollbar-thumb{background:var(--border)} ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* Narrow screens only: below 1120 px the table (needs ~1100 px) turns into one card per
+   row, below 900 px the header and controls get compact, below 600 px the tiles wrap.
+   The cell rules follow the column order of <thead> and renderTable(), the card detail
+   rules the order of renderCardDetailsContent(), the bundle ones renderBundleGames(). */
+@media (max-width: 600px) {
+  .stats-bar{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat-card{padding:10px 12px}
+  .stat-card:last-child{grid-column:span 2}
+  .stat-value{font-size:18px}
+}
+@media (max-width: 900px) {
+  header{height:auto;min-height:44px;padding:8px 12px;gap:2px 12px;position:static}
+  .header-right{margin-left:0;gap:2px 12px}
+  .header-right .hstat:not(#h-updated-wrap){display:none} /* the tiles below repeat them */
+  #scanner-bar{flex-wrap:wrap;padding:8px 12px;gap:6px 10px}
+  #scan-current{order:1;flex:1 1 100%}
+  .scanner-btns{order:2;width:100%;flex-wrap:wrap}
+  .scanner-btns .btn{flex:1 1 auto;max-width:200px;padding:9px 8px}
+  .controls,.lookup-panel{padding:10px 12px}
+  .controls{gap:10px 14px}
+  .list-search{width:170px}
+  select,input[type=search]{font-size:16px} /* smaller fields make iOS zoom in on focus */
+}
+@media (max-width: 1120px) {
+  .table-wrap{padding:10px}
+  #games-table thead{display:none}
+  #games-table tbody{display:block}
+  #tbody > :is(.game-row,.bundle-row){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"name name name roi" "price disc cards income" "avg liq status status";gap:8px;padding:10px 8px;align-items:start}
+  #tbody > :is(.game-row,.bundle-row) > td{padding:0;min-width:0}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(1){grid-area:name}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(2){grid-area:status;align-self:end}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(3){display:none}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(4){grid-area:price}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(5){grid-area:disc}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(6){grid-area:cards}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(7){grid-area:avg}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(8){grid-area:liq}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(9){grid-area:income}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(10){grid-area:roi}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(n+4)::before,
+  .card-detail-item > :nth-child(n+3):nth-child(-n+8)::before,
+  .bg-item:not(.no-cards) > :nth-child(n+3)::before{display:block;font-family:var(--mono);font-size:9px;font-weight:400;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;line-height:1.4}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(4)::before{content:'Цена'}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(5)::before{content:'Скидка'}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(6)::before{content:'Карт'}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(7)::before{content:'Ср. цена'}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(8)::before{content:'Продаж'}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(9)::before{content:'Доход'}
+  #tbody > :is(.game-row,.bundle-row) > td:nth-child(10)::before{content:'ROI'}
+  .game-info > div{min-width:0}
+  .game-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;max-width:none;line-height:1.35}
+  .status-select{width:100%;max-width:220px;padding:6px 8px}
+  .roi-cell{display:block}
+  .roi-bar-wrap{display:none}
+  .game-row[class*="user-status-"] td:first-child{border-left:0}
+  .game-row.user-status-owned{box-shadow:inset 3px 0 0 var(--accent)}
+  .game-row.user-status-want{box-shadow:inset 3px 0 0 var(--warn)}
+  .game-row.user-status-skip{box-shadow:inset 3px 0 0 var(--danger)}
+
+  /* Opened card details and bundle contents: a block under the card */
+  .card-details-row.open,.bundle-games-row.open{display:block}
+  .card-details-row > td,.bundle-games-row > td{display:block}
+  .card-details-inner,.bundle-games-inner{padding:10px 8px 14px}
+  .card-refresh{margin-left:0}
+  .card-detail-grid{min-width:0}
+  .card-detail-header,.bg-header{display:none}
+  .card-detail-item{grid-template-columns:40px repeat(3,minmax(0,1fr));grid-template-areas:"img name name name" "img median bid current" "img sales req list" ". chart chart chart";gap:4px 8px;align-items:start}
+  .card-detail-item > :nth-child(1){grid-area:img}
+  .card-detail-item > :nth-child(2){grid-area:name}
+  .card-detail-item > :nth-child(3){grid-area:median}
+  .card-detail-item > :nth-child(4){grid-area:bid}
+  .card-detail-item > :nth-child(5){grid-area:current}
+  .card-detail-item > :nth-child(6){grid-area:sales}
+  .card-detail-item > :nth-child(7){grid-area:req}
+  .card-detail-item > :nth-child(8){grid-area:list}
+  .card-detail-item > :nth-child(9){grid-area:chart}
+  .card-detail-item > :nth-child(3)::before{content:'Медиана'}
+  .card-detail-item > :nth-child(4)::before{content:'Макс. запрос'}
+  .card-detail-item > :nth-child(5)::before{content:'Мин. цена'}
+  .card-detail-item > :nth-child(6)::before{content:'Продаж'}
+  .card-detail-item > :nth-child(7)::before{content:'Запросов'}
+  .card-detail-item > :nth-child(8)::before{content:'Листинг'}
+  .price-chart{width:100%;max-width:260px;height:auto}
+  .bg-item{grid-template-columns:44px repeat(3,minmax(0,1fr));grid-template-areas:"thumb name name name" "thumb cards avg liq" "thumb income roi roi";align-items:start}
+  .bg-item > :nth-child(1){grid-area:thumb}
+  .bg-item > :nth-child(2){grid-area:name}
+  .bg-item > :nth-child(3){grid-area:cards}
+  .bg-item > :nth-child(4){grid-area:avg}
+  .bg-item > :nth-child(5){grid-area:liq}
+  .bg-item > :nth-child(6){grid-area:income}
+  .bg-item > :nth-child(7){grid-area:roi}
+  .bg-item:not(.no-cards) > :nth-child(3)::before{content:'Карт'}
+  .bg-item:not(.no-cards) > :nth-child(4)::before{content:'Ср. цена'}
+  .bg-item:not(.no-cards) > :nth-child(5)::before{content:'Продаж'}
+  .bg-item:not(.no-cards) > :nth-child(6)::before{content:'Доход'}
+  .bg-item:not(.no-cards) > :nth-child(7)::before{content:'ROI'}
+}
 </style>
 </head>
 <body>
@@ -1040,8 +1138,8 @@ function renderTable(items, highlightNew = false) {
     const gc = isBundle&&g.game_count ? `<span style="font-size:10px;color:var(--muted);margin-left:5px;font-family:var(--mono)">${g.game_count} игр</span>` : '';
     const nsfwBadge = isNsfwItem(g) ? `<div><span class="nsfw-tag" title="${esc(g.nsfw_reason || 'NSFW')}">18+</span></div>` : '';
     const nameCell = isBundle
-      ? `<span class="game-name">${esc(g.name)}</span>${gc}${nsfwBadge}`
-      : `<a class="game-link" href="${g.url||'#'}" target="_blank" onclick="event.stopPropagation()"><span class="game-name">${esc(g.name)}</span></a>${nsfwBadge}`;
+      ? `<span class="game-name" title="${esc(g.name)}">${esc(g.name)}</span>${gc}${nsfwBadge}`
+      : `<a class="game-link" href="${g.url||'#'}" target="_blank" onclick="event.stopPropagation()"><span class="game-name" title="${esc(g.name)}">${esc(g.name)}</span></a>${nsfwBadge}`;
 
     const userStatus = isBundle ? '' : normalizedUserStatus(g.user_status || '');
     const userStatusClass = userStatus ? ` user-status-${USER_STATUS_META[userStatus].cls}` : '';

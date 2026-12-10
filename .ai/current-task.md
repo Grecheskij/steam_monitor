@@ -39,7 +39,7 @@ for, not one manipulated listing. What changed:
 
 ### Testing This
 
-1. `python -m unittest discover -s tests` — 79 offline tests, no network
+1. `python -m unittest discover -s tests` — 81 offline tests, no network
 2. Run the app on a **copy** of `data/` (see `.ai/audit-2026-12-10.md`, section 12) and
    watch the log: `[prices] refreshed N games`, then games re-priced with `pricing_model: 3`
 3. Open a game's card details: median, best buy order, lowest listing, 30-day sales;

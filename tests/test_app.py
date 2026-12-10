@@ -21,6 +21,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import app as app_module  # noqa: E402
 
 SAME_ORIGIN = {"Origin": "http://localhost", "Sec-Fetch-Site": "same-origin"}
+# What `tailscale serve --bg 5000` hands to 127.0.0.1:5000 for the phone's request: the
+# Host header is kept (ipn/ipnlocal/serve.go: r.Out.Host = r.In.Host), X-Forwarded-* added.
+TAILSCALE_HOST = "pc.tail1234.ts.net"
+TAILSCALE_HEADERS = {
+    "Origin": f"https://{TAILSCALE_HOST}",
+    "Sec-Fetch-Site": "same-origin",
+    "X-Forwarded-Host": TAILSCALE_HOST,
+    "X-Forwarded-Proto": "https",
+    "X-Forwarded-For": "100.64.0.2",
+}
 
 
 def game(appid, name="Game", price=250.0, card_count=5, avg=56.0, status="priced", roi=None, **extra):
@@ -155,6 +165,20 @@ class CrossSiteTests(AppTestCase):
     def test_reads_are_not_blocked(self):
         r = self.client.get("/api/stats", headers={"Sec-Fetch-Site": "cross-site"})
         self.assertEqual(r.status_code, 200)
+
+    def test_phone_through_tailscale_serve_can_write(self):
+        r = self.client.post(
+            "/api/games/10/status", json={"user_status": "owned"},
+            base_url=f"http://{TAILSCALE_HOST}", headers=TAILSCALE_HEADERS,
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.saved_game(10)["user_status"], "owned")
+
+    def test_other_sites_stay_blocked_behind_tailscale(self):
+        headers = dict(TAILSCALE_HEADERS, **{"Origin": "https://evil.example", "Sec-Fetch-Site": "cross-site"})
+        r = self.client.post("/api/scanner/clear", base_url=f"http://{TAILSCALE_HOST}", headers=headers)
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(len(app_module.load_cache()["games"]), 1)
 
 
 class GamesListTests(AppTestCase):

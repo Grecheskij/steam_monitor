@@ -144,6 +144,7 @@ pauses pricing like one from the price history.
 - ✅ If deployed, behind corporate firewall or auth reverse proxy
 - ⚠️ Don't expose 5000 to public internet without protection
 - ✅ Cross-site writes from other websites are blocked (see decision 14)
+- ✅ Remote access goes through Tailscale Serve, tailnet devices only (see decision 16)
 
 ---
 
@@ -251,3 +252,43 @@ the map. The status route removes the map entry when a status is cleared.
 **Why:** statuses are the user's decisions, not scan results; clearing exists to rescan
 prices, not to forget what the user owns. A separate file was not needed: the map
 lives in the same atomically written cache, and old caches seed it from their games.
+
+---
+
+## 16. Runs on a Kazakh IP; Phones Reach It via Tailscale Serve
+
+**Decision:** the app runs on the user's PC in Kazakhstan, bound to `127.0.0.1:5000`.
+Other devices open it through `tailscale serve --bg 5000` at `https://<pc>.<tailnet>.ts.net`,
+which only the user's tailnet devices can reach. No cloud hosting abroad (chosen by the
+user on 2026-12-10 over a VPS in Kazakhstan).
+
+**Why:**
+- The Steam Market answers anonymous requests in the currency of the caller's IP country
+  and ignores `country`, `currency` and `cc`; a third `qp` argument is a 400. Checked on
+  2026-12-10: the same order book gave 44/56 ₸ from the PC and $0.09/$0.12 from a server
+  abroad, even with `country=KZ&currency=37`. The app drops non-KZT Market answers, so on
+  Railway/Render (US, EU, Singapore) no card would get a price. The store honors `cc=kz`.
+- Converting USD back to KZT was rejected: Steam rounds dollar prices to a cent (~5 ₸), so
+  on 9–12¢ cards each price can be off by up to ~5%; it also adds an exchange-rate source.
+- Tailscale Serve keeps the app on localhost (no firewall rule, no public port, HTTPS) and
+  passes the phone's Host header through (`ipn/ipnlocal/serve.go`: `r.Out.Host = r.In.Host`),
+  so the write guard (decision 14) accepts the phone's same-origin writes and still blocks
+  other sites. Covered by `test_phone_through_tailscale_serve_can_write`.
+
+**Don't:** use `tailscale funnel` — it publishes the app to the internet without auth.
+
+---
+
+## 17. Narrow Screens: CSS-Only Cards
+
+**Decision:** below 1120 px (where the ~1100 px table stops fitting) every game or bundle
+row is laid out as a card with CSS grid areas; cell labels come from `::before` rules keyed
+to the column position. The markup and `renderTable()` are unchanged, so live updates,
+the status dropdown, card details and the bundle expand logic work the same on phones.
+
+**Why:** phones reach the app through Tailscale (decision 16); a CSS-only layout cannot
+break the SSE rendering path. Wider screens keep the original table.
+
+**Keep in sync:** the `nth-child` rules follow the column order of `<thead>`/`renderTable()`,
+`renderCardDetailsContent()` and `renderBundleGames()`. Adding or moving a column means
+updating the matching rules in the `@media (max-width: 1120px)` block.

@@ -44,7 +44,8 @@ Steam Market query actions are plain GETs:
 
 ### Backend (`app.py`)
 
-- **Flask server** — `127.0.0.1:5000` by default (`HOST`, `PORT`, `STEAM_MONITOR_DEBUG`)
+- **Flask server** — `127.0.0.1:5000` by default (`HOST`, `PORT`, `STEAM_MONITOR_DEBUG`);
+  other devices reach it through Tailscale Serve, never hosting abroad (decision 16)
 - **Scanner thread** (`scanner_loop()`) — discovers games, never prices cards itself
 - **Pricing thread** (`pricing_loop()`) — card pricing queue, background re-pricing,
   periodic game price refresh; started lazily by `ensure_pricing_thread()`
@@ -72,6 +73,9 @@ Steam Market query actions are plain GETs:
   buy orders, listings, 90-day chart
 - **Old estimates** — ROI dimmed with `≈` when `pricing_model` is older than the server's
 - **Instant ROI** — «сразу X%» under the ROI; sortable as "ROI сразу"
+- **Narrow screens** — `@media` blocks at the end of the `<style>`: below 1120 px rows,
+  card details and bundle contents become cards; below 900 px the header and controls
+  compact; below 600 px the tiles wrap (decision 17)
 
 ## SSE Events
 
