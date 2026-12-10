@@ -55,6 +55,12 @@ Steam Market query actions are plain GETs:
   `/api/pricing/status|refresh`
 - **Write guard** — `reject_cross_site_writes()` refuses cross-site POSTs
 
+### Launcher (`launcher.pyw`, Windows)
+
+- Desktop shortcuts from `create_shortcuts.ps1`; starts `app.py` with `.venv` `pythonw`
+  in the project folder, PID in `data/app.pid`, output in `data/app.log`; `--stop` ends it.
+  The app itself is unchanged
+
 ### Scraper (`scraper.py`)
 
 - **SteamScraper** — Steam calls with rate-limit handling and per-endpoint cooldowns

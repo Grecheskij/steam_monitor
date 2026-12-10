@@ -134,6 +134,12 @@ Full report: `.ai/audit-2026-12-10.md`.
   (decision 17). Long names now truncate at 210 px as the styles intended, which also
   stops the ROI column being cut at 1280 px
 - ✅ 81 offline unit tests (`tests/`), checked against deliberately broken copies
+- ✅ One-click start on Windows (approved by the user): `launcher.pyw` starts `app.py`
+  with `pythonw` (no console), waits for `/api/stats`, opens the browser; `--stop` kills
+  only the PID it saved in `data/app.pid` and only if it is a Python process. Output goes to
+  `data/app.log`. One desktop shortcut: when its server already runs, it asks open/stop.
+  `create_shortcuts.ps1` (UTF-8 with BOM for Windows PowerShell 5) makes it. Checked on a
+  data copy: start, no console window, open/cancel/stop answers, log
 - ✅ Docs: decisions 4, 11–17; known issues; architecture; this file
 
 ### Changed Files

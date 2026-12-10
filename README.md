@@ -35,6 +35,21 @@ python app.py
 
 Открой http://localhost:5000 в браузере.
 
+### Запуск с рабочего стола одним нажатием (Windows)
+
+После установки один раз выполни в папке проекта:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File create_shortcuts.ps1
+```
+
+На рабочем столе появится ярлык **Steam ROI Monitor**. Он запускает сервер в фоне, без
+чёрного окна, и открывает страницу в браузере. Если сервер уже работает, ярлык спросит:
+«Да» — открыть страницу, «Нет» — остановить сервер.
+
+Закрытие вкладки браузера сервер не останавливает: сканер продолжает работать. Вывод
+сервера пишется в `data/app.log`.
+
 Переменные окружения: `HOST` (по умолчанию `127.0.0.1`), `PORT` (`5000`),
 `STEAM_MONITOR_DEBUG=1` — отладчик Werkzeug (только локально).
 
@@ -55,7 +70,7 @@ python -m unittest discover -s tests
 1. Установи Tailscale на ПК (https://tailscale.com/download или
    `winget install --id tailscale.tailscale -e`) и войди в аккаунт.
 2. Установи Tailscale на телефон и войди в тот же аккаунт.
-3. Запусти приложение на ПК: `python app.py`.
+3. Запусти приложение на ПК: ярлыком «Steam ROI Monitor» или `python app.py`.
 4. В новом окне PowerShell выполни `tailscale serve --bg 5000`. Если команда попросит
    включить HTTPS или Serve для сети, открой ссылку из её ответа и подтверди.
 5. `tailscale serve status` покажет адрес `https://….ts.net` — открой его на телефоне.
@@ -92,6 +107,8 @@ python -m unittest discover -s tests
 ```
 steam_monitor/
 ├── app.py            # Flask сервер, API, фоновые сканер и расчёт цен
+├── launcher.pyw      # Запуск/остановка без окна консоли (для ярлыков)
+├── create_shortcuts.ps1  # Создаёт ярлыки на рабочем столе
 ├── scraper.py        # Запросы к Steam Store и торговой площадке Steam
 ├── requirements.txt
 ├── tests/            # Офлайн-тесты (unittest)
