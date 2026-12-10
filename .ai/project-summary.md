@@ -8,10 +8,12 @@ A real-time web application that continuously scans Steam for games with trading
 
 ## Example
 
-- Buy game for $0.49 with 5 trading cards
-- Cards average $0.10 each on Steam Market
-- Drop ~2.5 cards, sell for ~$0.87 after 13% Steam fee
-- ~ROI 46% (you get back $0.23 of the $0.49)
+Prices are in KZT (the user's Steam region is Kazakhstan).
+
+- Buy a game for 250 ₸ with 5 trading cards → 3 card drops (half the set, rounded up)
+- The cheapest cards sold for a 56 ₸ median over the last 30 days
+- The seller gets 46 ₸ per card: Steam takes 5 ₸ and the publisher 5 ₸ (minimum fees)
+- Income 3 × 46 = 138 ₸ → ROI 55.2% of the game's price
 
 ## Key Features
 

@@ -2,10 +2,51 @@
 
 ## Critical Issues (Fix if Encountered)
 
+### Steam Market Rebuilt in 2026 (FIXED in session 6, watch it)
+- **Was:** `/market/search/render/` → 404, anonymous `/market/pricehistory/` → 400, listing
+  pages without `Market_LoadOrderSpread`. With the old code every game would end as `error`.
+  (The cache was last saved on 2026-09-15, so the app had apparently not run since.)
+- **Fix:** Market reads use the new frontend query actions (`_market_query`, decision 4).
+- **Risk:** These actions are undocumented. If pricing breaks again, first check that
+  `actions/Search`, `actions/QueryPriceHistory` and `orderbook/Load` still answer
+  (`{"data": ...}`); `tests/test_scraper_pricing.py` pins the expected response shapes.
+- **Early warning:** the status bar turns red after 6 h of attempts without one success.
+- **Fees can vary now:** since 2026-11-23 developers may set a custom Market fee for their
+  items. The model assumes 10% + 5 ₸ minimum for the publisher part (verified on one live
+  card listing); if card fees start to differ, read the fee per item instead.
+
+### Stale Game Prices (FIXED in session 6)
+- **Was:** A game's price was read once at discovery and never again. Ended discounts kept
+  games at the top (Bulb Boy 175 → 1750 ₸). 69% of cached prices had changed.
+- **Fix:** `refresh_game_prices()` every 3 h, 50 games per Store request (decision 12).
+
+### Inflated ROI from Listing Estimates and Flat Fee (FIXED in session 6)
+- **Was:** On rate limits the card price fell back to the cheapest listing (converted from
+  USD) and was stored as a finished result; income used a flat `× 0.87`.
+- **Fix:** Listings are never a price; fees follow Steam's schedule; old estimates are
+  re-priced in the background, highest ROI first, and shown with `≈` until then.
+
+### Lost Live Updates After "↻ ROI" (FIXED in session 6)
+- **Was:** One SSE event per game overflowed the 200-event client queue; the client was
+  silently dropped and the table stopped updating until reload.
+- **Fix:** One `data_changed` event; overflow sends `resync` (decision 13).
+
+### Cross-Site Wipe and Debugger Exposure (FIXED in session 6)
+- **Was:** Any website could POST to `localhost:5000/api/scanner/clear`; `debug=True` always.
+- **Fix:** Cross-site write guard, `127.0.0.1` default, debugger opt-in (decision 14).
+
+### Concurrent Cache Writes (FIXED in session 6)
+- **Was:** The scanner, the pricing thread and request handlers read-modify-wrote the shared
+  cache without a common lock; `list.sort()` empties the list while it runs, so a
+  concurrent `json.dump` could save a truncated game list.
+- **Fix:** Every read-modify-write holds `_cache_lock`; API responses serialize snapshots.
+
 ### JSON Cache Corruption (FIXED)
 - **Was:** Direct file writes could be interrupted, leaving corrupt JSON
 - **Fix:** Now uses atomic `write to .tmp → os.replace()` pattern
-- **Mitigation:** If you see `json.JSONDecodeError` on startup, delete `data/games_cache.json`
+- **Mitigation:** A corrupt file is moved aside to `data/games_cache.json.corrupt-<timestamp>`
+  (it holds your "Купил" marks) and the app starts with an empty cache. Repair or restore
+  that file by hand instead of deleting it.
 
 ### Windows Encoding on Game Names (FIXED)
 - **Was:** Games with Asian characters (召唤之王) crashed scanner
@@ -37,6 +78,21 @@
 - **Fix:** `_get_card_history()` now filters by volume (< 5 sales/30d = ignore)
 - **Remaining:** Can't detect all manipulation patterns (e.g., if 10+ fake sales at high price)
 
+### 30-Day Median Lags a Falling Market (FIXED in session 6, pricing model 3)
+- **Symptom:** ROI used the 30-day median, but today's market can be lower. VOI on
+  2026-12-10: cheapest card median 65.07 ₸, lowest listing 56 ₸, best buy order 44 ₸.
+- **Fix:** price = min(30-day median, lowest listing); the instant ROI by best buy
+  orders is shown under the ROI as «сразу X%». VOI checked live: ROI 65.5% → 55.2%,
+  instant 40.8%.
+- **Cost:** one extra `orderbook/Load` per sampled card.
+- **Remaining:** the instant ROI is empty when one of the sampled cards has no buy order.
+
+### Bundle Discovery Returns Nothing (OPEN)
+- **Symptom:** `get_bundle_ids_from_page()` finds 0 bundles (the bundles page redirects);
+  `bundles` in the cache is empty.
+- **Proposal:** discover bundles through `IStoreBrowseService` or the Store search
+  filtered to bundles (verify the filter id first), not the old bundles page.
+
 ### Bundle Data Incomplete
 - **Symptom:** Some bundles show 0 games detected
 - **Cause:** Steam bundle page HTML structure varies, sometimes game list isn't in `data-ds-appid`
@@ -44,10 +100,11 @@
 - **Fix:** Would need to scrape each game in bundle individually (slow)
 
 ### Cards with No Sales This Month
-- **Symptom:** Card shows $0.00 price
-- **Cause:** No trades in 30 days (truly dead market)
-- **Behavior:** ROI calculated as 0, game filtered out
-- **This is correct:** Unsellable cards shouldn't count
+- **Symptom:** Card has no 30-day median
+- **Cause:** No trades in 30 days (dead market)
+- **Behavior (session 6):** the best buy order is used if it is at least 15 ₸ — that is a
+  price you can actually sell at instantly. Such games are never marked liquid. Without a
+  buy order the card has no price (`no_price`), and its cards are not counted.
 
 ---
 
@@ -58,11 +115,11 @@
 - **Reason:** Foils are rare, low volume, not worth complexity
 - **Could fix:** Remove foil filter, but most games have <5 foil trades
 
-### No Regional Pricing
-- **Current:** Always requests USD prices from Steam
-- **Reason:** Simplification (Kazakhstan market != USD market)
-- **Impact:** ROI% might be different in other regions
-- **Could fix:** Add region parameter, recalculate all prices
+### Single Region (Kazakhstan, KZT)
+- **Current:** Game prices are read with `cc=kz`, card prices in KZT (`currency=37`);
+  constants `STEAM_COUNTRY_CODE`, `STEAM_CURRENCY_ID` in `scraper.py`
+- **Impact:** Another region needs other constants and a new cache (currency is checked on load)
+- **Note:** The KZT market fee minimum (5 ₸) is region-specific too
 
 ### Bundles Don't Include DLC Card Bundles
 - **Current:** Only bundles from `/store.steampowered.com/bundles/` tab
@@ -84,9 +141,18 @@
 - **Issue:** Flask dev server not suitable for internet exposure
 - **Fix if deploying:** Use Gunicorn/Waitress + reverse proxy (nginx)
 
-### No Environment Variables Yet
-- **Current:** Hardcoded `port=5000`, no config file
-- **Fix if needed:** Add `.env` support or `config.py`
+### Environment Variables
+- **Current:** `HOST` (default `127.0.0.1`), `PORT` (default `5000`),
+  `STEAM_MONITOR_DEBUG=1` turns on the Werkzeug debugger (never with a public `HOST`)
+- **No authentication:** publishing the app needs an auth proxy in front of it
+
+### "✕ Очистить" Wiped User Statuses (FIXED in session 6)
+- **Was:** Clearing the cache also deleted "Купил / Хочу / Не хочу" marks (the real cache
+  held 41 «Купил» and 1 «Не хочу» on 2026-12-10)
+- **Fix:** statuses live in `user_statuses` (appid → status) inside `games_cache.json`;
+  clearing keeps the map, and a game found again gets its status back (decision 15)
+- **Remaining:** a status of a game that is not in the list cannot be changed until the
+  game is found again
 
 ### No Monitoring/Logging
 - **Current:** Only `print()` statements

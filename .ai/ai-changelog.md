@@ -96,6 +96,44 @@ Calculated ROI: 2% (realistic, game filtered out)
 
 ---
 
+## Session 6: Audit and Pricing Repair After the Steam Market Rebuild (2026-12-10)
+
+Full report: `.ai/audit-2026-12-10.md`.
+
+### Found (verified against live Steam and the cached data)
+- The old code could no longer price any card: Steam's rebuilt Market answers its endpoints
+  with 404/400. The cache was last saved on 2026-09-15; 774 games waited in the queue
+- Top ROIs were listing estimates (VOI 156% → 65.5% after re-pricing from real sales)
+- Flat `× 0.87` fee overstated income on cheap cards (26.7 ₸ card: 23.2 ₸ → really 16.7 ₸)
+- Game prices were never refreshed: 1517 of 2197 (69%) had changed; average ROI 23.7% → 13.3%
+- Concurrency races on the shared cache, cross-site POST could wipe data, debugger always on,
+  "↻ ROI" silently cut the browser off live updates, corrupt cache was deleted
+
+### Completed
+- ✅ Market access via query actions: search, price history, order book (`_market_query`)
+- ✅ Price fallback: 30-day median → best buy order; listings never priced
+- ✅ Real fee schedule `market_net_proceeds()`; cached ROI recomputed on load
+- ✅ Game price refresh every 3 h in batches of 50
+- ✅ `pricing_model` versioning, background re-pricing (priority band ROI ≥ 40%, TTL 7 days),
+  failed refresh keeps the previous estimate
+- ✅ `_cache_lock` around all read-modify-write, snapshot reads, write guard, safe defaults
+- ✅ SSE: `data_changed` for bulk changes, `resync` on overflow (existing events unchanged)
+- ✅ UI: `≈` for old estimates, "Макс. запрос" column, status dropdown survives live updates,
+  debounced search/sliders, out-of-order responses ignored, sort by name works
+- ✅ Health signal: the status bar turns red after 6 h of pricing attempts without a success
+- ✅ Pricing model 3 (approved by the user): card price = min(30-day median, cheapest
+  listing); instant ROI by best buy orders, shown as «сразу X%» and sortable. VOI live:
+  ROI 65.5% → 55.2%, instant 40.8%. Costs one extra `orderbook/Load` per sampled card
+- ✅ "✕ Очистить" keeps «Купил / Хочу / Не хочу» in `user_statuses` (approved by the
+  user); a game found again gets its status back. The «Лучший ROI» tile resets after a clear
+- ✅ 79 offline unit tests (`tests/`), checked against deliberately broken copies
+- ✅ Docs: decisions 4, 11–14; known issues; architecture; this file
+
+### Changed Files
+- `scraper.py`, `app.py`, `templates/index.html`, `tests/*`, `.ai/*`, `README.md`
+
+---
+
 ## Future Potential Work
 
 ### Performance Improvements

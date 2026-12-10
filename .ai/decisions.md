@@ -53,7 +53,45 @@
 - ✅ Prevents buying games with unsellable cards
 - ❌ Slower (1 API call per card per game, ~3-5s per game)
 
-**Compromise:** Still falls back to current price if history unavailable
+**Updated 2026-12-10 (session 6):** Steam rebuilt the Market in 2026. The old
+`/market/search/render/` returns 404, anonymous `/market/pricehistory/` returns 400,
+and listing pages no longer carry `Market_LoadOrderSpread`. All Market reads now go
+through the frontend's "query actions" (`SteamScraper._market_query`):
+`GET /market/<page>?q=<action>&qp=<json args>` with header `x-valve-request-type: queryAction`.
+Used actions: `actions/Search` (cards of a game, cheapest first), `actions/QueryPriceHistory`
+(KZT history, `ecurrency` 37) and `orderbook/Load` (best bid/ask, order counts).
+
+**Fallback order for a card's price:** 30-day sales median, capped by today's cheapest
+listing when that is lower → best buy order (bid, marked `estimated`, never "liquid") →
+nothing. A listing can only **lower** a price, never set or raise one: the old "listing
+estimate" fallback stored inflated prices as finished results (VOI: 149.6 ₸ listing
+estimate vs 65 ₸ real median, ROI 156% vs 65%).
+
+**Why the cap (model 3):** the median trails a falling market. VOI on 2026-12-10: median
+65.07 ₸, cheapest listing 56 ₸, best bid 44 ₸ — ROI 65.5% by median, 55.2% now.
+
+**Instant ROI:** the same conservative rule applied to the best buy orders of the sampled
+cards: what selling every drop at once pays. Known only when every sampled card has a
+buyer of at least 15 ₸; otherwise it is left empty, not guessed.
+
+**Cost:** every sampled card now gets its order book, one extra `orderbook/Load` per card
+(7 Market requests per game instead of about 4). A rate-limit answer from the order book
+pauses pricing like one from the price history.
+
+---
+
+## 10. Queued ROI Pricing, Not Inline Scanner Pricing
+
+**Decision:** Scanner discovery saves games with `pricing_status="pending"` and a separate background pricing loop calculates card ROI from `pricing_queue`
+
+**Why:**
+- ✅ Steam Market rate limits should not be stored as real `0%` ROI
+- ✅ Discovery can continue while Market pricing is cooling down
+- ✅ Pending/rate-limited games survive restarts through `games_cache.json`
+- ✅ Card details opened in the UI are cached in `data/card_cache.json` and update the main table
+- ❌ Full ROI coverage is slower, but the table distinguishes unknown ROI from real zero ROI
+
+**UI rule:** `0.0%` means completed calculation with zero ROI. Pending/rate-limited pricing is displayed as `—`.
 
 ---
 
@@ -105,6 +143,7 @@
 - ✅ No user data stored (only games/bundles, not usernames)
 - ✅ If deployed, behind corporate firewall or auth reverse proxy
 - ⚠️ Don't expose 5000 to public internet without protection
+- ✅ Cross-site writes from other websites are blocked (see decision 14)
 
 ---
 
@@ -117,3 +156,98 @@
 - ✅ Avoids reading old conversation logs
 - ✅ Structured format (specific files per topic)
 - ✅ Can be committed to git (not secrets)
+
+---
+
+## 11. Real Steam Fee Schedule, Not a Flat 0.87
+
+**Decision:** `market_net_proceeds()` reproduces Steam's fees — 5% Steam + 10% publisher,
+each computed on the seller's net, floored, and never below a minimum (5 ₸ in KZT,
+read from a live listing: buyer 56 ₸ = net 46 + 5 + 5).
+
+**Why:**
+- ✅ Cheap cards lose far more than 13%: a 26.7 ₸ card nets 16.7 ₸ (62.5%), not 23.2 ₸
+- ✅ Most cards in this app cost 15–60 ₸, exactly where the minimum fee dominates
+- ❌ If Steam changes the KZT minimum, `MARKET_FEE_MINIMUM_KZT` must follow
+
+Cached ROI is recomputed from stored prices on every load (`recompute_cached_rois`),
+so formula fixes reach old data without re-fetching.
+
+---
+
+## 12. Versioned Pricing Model and Background Re-pricing
+
+**Decision:** Every finished estimate is stamped with `pricing_model`
+(`PRICING_MODEL_VERSION` in `scraper.py`). The pricing loop, when its queue is empty,
+re-prices finished games that are older than `CARD_PRICING_TTL_SECONDS` (7 days) or
+were priced by an older model. Old-model estimates with ROI ≥ `PRIORITY_REPRICE_MIN_ROI`
+(40%, the UI's yellow/green bands) go **before** the new-games queue.
+
+Game prices are refreshed separately: `refresh_game_prices()` re-reads all KZT prices
+every `PRICE_REFRESH_INTERVAL_SECONDS` (3 h) with one Store request per 50 games
+(`appdetails?appids=a,b,...&filters=price_overview`) and recomputes ROI from the
+stored card price.
+
+**Why — volatility vs cost:**
+- Game prices change with every sale and are cheap to read (50 per request) → refresh often
+- Card prices drift slowly and cost several rate-limited Market requests → refresh weekly
+- On 2026-12-10, 1517 of 2197 cached game prices (69%) had changed since September
+
+A failed background refresh keeps the previous estimate visible and retries later;
+it never replaces a known estimate with "pending". Card details have their own
+`details_model` stamp, so a summary-only re-price does not make old details look current.
+
+**Model history:** 1 — old endpoints, flat `× 0.87`; 2 — 2026 Market API, real fees,
+no listing prices; 3 — listing cap and instant ROI (see decision 4).
+
+**UI rule:** an ROI from an older model is dimmed and prefixed with `≈` (tooltip explains).
+Under a current ROI the table shows the instant ROI as «сразу X%» when it is known.
+
+**Health signal:** `pricing_state` tracks `last_attempt_at` and `last_success_at` (reset to
+start-up time). When attempts keep failing for 6 h the status bar turns red and says that
+Steam Market is down or changed its API. Before, a total Market failure showed only as
+«ошибка» in single rows.
+
+---
+
+## 13. Bulk SSE Events: `data_changed` and `resync`
+
+**Decision:** Per-item events (`game_found`, `game_updated`, ...) stay as they were.
+Operations that touch many games send a single `data_changed` event instead
+(`reason`: `prices` or `pricing_reset`); the client reloads the list (debounced).
+If a client's queue (200 events) overflows, the server drains it and sends `resync`
+instead of dropping the client.
+
+**Why:** "↻ ROI" used to send one `game_updated` per game (2197); the 201st overflowed
+the queue and `push_event` silently removed the client — the tab kept receiving pings
+from its generator but no more updates.
+
+---
+
+## 14. Localhost Write Guard and Safe Defaults
+
+**Decision:** `reject_cross_site_writes()` refuses non-GET requests whose
+`Sec-Fetch-Site` is not `same-origin`/`none` or whose `Origin` host differs from the
+request host. The server binds to `127.0.0.1` by default; the Werkzeug debugger is
+opt-in (`STEAM_MONITOR_DEBUG=1`); `HOST`/`PORT` come from the environment.
+
+**Why:** Any website open in the same browser could POST to `localhost:5000/api/scanner/clear`
+and wipe the cache with the user's "Купил" marks. `debug=True` exposes an interactive
+debugger that runs code from the browser — fatal with `HOST=0.0.0.0`.
+
+**Also:** a corrupt cache file is moved aside to `<file>.corrupt-<timestamp>` instead of
+being deleted, because it holds user statuses.
+
+---
+
+## 15. User Statuses Outlive "✕ Очистить"
+
+**Decision:** "Купил / Хочу / Не хочу" are stored twice in `games_cache.json`: on each game
+(`user_status`, what the UI reads) and in `user_statuses` (appid → status), which
+"✕ Очистить" keeps. `normalize_cache()` runs on every load and save: a game's non-empty
+status is recorded in the map, and a game without one (a newly found game) gets it from
+the map. The status route removes the map entry when a status is cleared.
+
+**Why:** statuses are the user's decisions, not scan results; clearing exists to rescan
+prices, not to forget what the user owns. A separate file was not needed: the map
+lives in the same atomically written cache, and old caches seed it from their games.

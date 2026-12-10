@@ -42,6 +42,10 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24p
 .btn-stop:hover{background:var(--danger);color:var(--bg)}
 .btn-clear{border-color:var(--muted);color:var(--muted)}
 .btn-clear:hover{border-color:var(--warn);color:var(--warn)}
+.btn-refresh{border-color:var(--accent2);color:var(--accent2)}
+.btn-refresh:hover{background:var(--accent2);color:var(--bg)}
+.btn-filter{border-color:var(--muted);color:var(--muted)}
+.btn-filter:hover,.btn-filter.active{border-color:var(--danger);color:var(--danger);background:rgba(255,95,109,.08)}
 .btn:disabled{opacity:.35;pointer-events:none}
 #new-badge{font-family:var(--mono);font-size:10px;background:var(--accent);color:var(--bg);padding:2px 8px;font-weight:700;animation:flash .4s ease;display:none}
 @keyframes flash{0%,100%{opacity:1}50%{opacity:.3}}
@@ -57,9 +61,31 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24p
 .filter-group{display:flex;align-items:center;gap:7px}
 .filter-label{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
 select,input[type=range]{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:5px 9px;font-family:var(--mono);font-size:11px;outline:none;cursor:pointer}
-select:focus{border-color:var(--accent)}
+select,input[type=search]{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:5px 9px;font-family:var(--mono);font-size:11px;outline:none}
+select:focus,input[type=search]:focus{border-color:var(--accent)}
 input[type=range]{padding:0;width:100px;accent-color:var(--accent)}
+input[type=search]{cursor:text}
+.list-search{width:210px}
 .fval{font-family:var(--mono);font-size:11px;color:var(--accent);min-width:38px}
+.lookup-panel{padding:10px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);background:var(--bg2)}
+.lookup-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lookup-input{width:min(420px,70vw)}
+.btn-lookup{border-color:var(--accent2);color:var(--accent2)}
+.btn-lookup:hover{background:var(--accent2);color:var(--bg)}
+.lookup-result{display:none;min-height:30px;flex:1;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.lookup-result.show{display:block}
+.lookup-result.error{display:block;color:var(--danger)}
+.lookup-card{display:flex;align-items:center;gap:12px;padding:8px 10px;background:var(--bg3);border:1px solid var(--border);flex-wrap:wrap}
+.lookup-main{min-width:190px;flex:1 1 220px}
+.lookup-name{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.lookup-name a{color:inherit;text-decoration:none}.lookup-name a:hover{color:var(--accent2)}
+.lookup-source{display:inline-block;margin-top:2px;color:var(--accent2);text-transform:uppercase;letter-spacing:.08em;font-size:9px}
+.lookup-metrics{display:flex;gap:14px;align-items:center;flex:1 1 360px;flex-wrap:wrap}
+.lookup-metric{display:flex;flex-direction:column;gap:1px}
+.lookup-metric span:first-child{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.lookup-metric span:last-child{font-size:12px;color:var(--text)}
+.lookup-msg{margin-top:4px;color:var(--muted);font-size:10px}
+.lookup-card-details{flex:1 0 100%;width:100%;padding-top:10px;margin-top:2px;border-top:1px solid var(--border);overflow-x:auto}
 
 /* Stats bar */
 .stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
@@ -89,13 +115,31 @@ tr.new-item{animation:newrow 2s ease-out forwards}
 .game-link{color:inherit;text-decoration:none} .game-link:hover .game-name{color:var(--accent2)}
 .badge{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border:1px solid}
 .badge-game{color:var(--accent2);border-color:var(--accent2)} .badge-bundle{color:var(--warn);border-color:var(--warn)}
+.nsfw-tag{display:inline-block;margin-top:3px;font-family:var(--mono);font-size:9px;color:var(--danger);border:1px solid rgba(255,95,109,.7);padding:1px 5px;line-height:1.3}
+.status-select{min-width:94px;padding:4px 7px;font-size:10px;border-color:var(--border);text-transform:uppercase}
+.status-select.status-owned{color:var(--accent);border-color:rgba(79,255,176,.55);background:rgba(79,255,176,.06)}
+.status-select.status-want{color:var(--warn);border-color:rgba(255,179,71,.6);background:rgba(255,179,71,.07)}
+.status-select.status-skip{color:var(--danger);border-color:rgba(255,95,109,.6);background:rgba(255,95,109,.07)}
+.game-row.user-status-owned td:first-child{border-left:3px solid var(--accent)}
+.game-row.user-status-want td:first-child{border-left:3px solid var(--warn)}
+.game-row.user-status-skip td:first-child{border-left:3px solid var(--danger)}
+.game-row.user-status-owned{background:rgba(79,255,176,.035)}
+.game-row.user-status-want{background:rgba(255,179,71,.04)}
+.game-row.user-status-skip{background:rgba(255,95,109,.035);opacity:.68}
+.game-row.user-status-owned:hover{background:rgba(79,255,176,.07)!important}
+.game-row.user-status-want:hover{background:rgba(255,179,71,.075)!important}
+.game-row.user-status-skip:hover{background:rgba(255,95,109,.07)!important;opacity:.82}
 .mono{font-family:var(--mono);font-size:12px}
-.price-num{color:var(--text)} .income-num{color:var(--accent)} .cards-num{color:var(--accent2)} .disc-num{color:var(--danger);font-weight:700}
+.price-num{color:var(--text)} .income-num{color:var(--accent)} .cards-num{color:var(--accent2)} .liq-num{color:var(--muted)} .liq-num.ok{color:var(--accent)} .disc-num{color:var(--danger);font-weight:700}
 .roi-cell{display:flex;align-items:center;gap:8px}
+.roi-outdated{opacity:.55}
+.roi-outdated .roi-num::before{content:'≈'}
 .roi-bar-wrap{width:70px;height:3px;background:var(--bg3);flex-shrink:0}
 .roi-bar-fill{height:100%;background:var(--accent);transition:width .4s}
 .roi-bar-fill.warn{background:var(--warn)} .roi-bar-fill.danger{background:var(--danger)}
 .roi-num{font-family:var(--mono);font-size:13px;font-weight:700;min-width:50px}
+.roi-vals{display:flex;flex-direction:column;line-height:1.2}
+.roi-instant{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
 .roi-num.high{color:var(--accent)} .roi-num.mid{color:var(--warn)} .roi-num.low{color:var(--muted)}
 
 /* Bundle expand */
@@ -110,7 +154,7 @@ tr.new-item{animation:newrow 2s ease-out forwards}
 .bsum-label{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .bsum-val{font-family:var(--mono);font-size:12px;font-weight:700}
 .bundle-game-list{display:flex;flex-direction:column;gap:3px}
-.bg-item{display:grid;grid-template-columns:44px 1fr 60px 80px 80px 90px;gap:7px;align-items:center;padding:5px 7px;border-radius:4px;transition:background .1s}
+.bg-item{display:grid;grid-template-columns:44px 1fr 60px 80px 60px 80px 90px;gap:7px;align-items:center;padding:5px 7px;border-radius:4px;transition:background .1s}
 .bg-item:hover{background:rgba(255,255,255,.03)} .bg-item.no-cards{opacity:.4}
 .bg-thumb{width:44px;height:20px;object-fit:cover;background:var(--bg3);border:1px solid var(--border)}
 .bg-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -119,8 +163,39 @@ tr.new-item{animation:newrow 2s ease-out forwards}
 .bg-income{font-family:var(--mono);font-size:11px;color:var(--accent)}
 .bg-roi{font-family:var(--mono);font-size:11px;font-weight:700}
 .bg-no-cards{font-family:var(--mono);font-size:10px;color:var(--muted)}
-.bg-header{display:grid;grid-template-columns:44px 1fr 60px 80px 80px 90px;gap:7px;padding:3px 7px 6px;border-bottom:1px solid var(--border);margin-bottom:3px}
+.bg-header{display:grid;grid-template-columns:44px 1fr 60px 80px 60px 80px 90px;gap:7px;padding:3px 7px 6px;border-bottom:1px solid var(--border);margin-bottom:3px}
 .bg-header span{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+
+/* Game card details */
+.game-row{cursor:pointer}.game-row:hover{background:rgba(0,201,255,.035)!important}.game-row.open{background:rgba(0,201,255,.045)}
+.card-details-row{display:none}.card-details-row.open{display:table-row}
+.card-details-row td{padding:0;background:rgba(0,201,255,.025);border-bottom:1px solid rgba(0,201,255,.16)}
+.card-details-inner{padding:10px 16px 16px 50px}
+.card-details-top{display:flex;gap:18px;align-items:center;padding:7px 0 12px;border-bottom:1px solid var(--border);margin-bottom:8px;flex-wrap:wrap}
+.card-summary-item{display:flex;flex-direction:column;gap:2px}
+.card-summary-label{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.card-summary-val{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text)}
+.card-refresh{margin-left:auto;border-color:var(--muted);color:var(--muted);padding:3px 9px}
+.card-refresh:hover{border-color:var(--accent2);color:var(--accent2)}
+.card-detail-grid{min-width:990px}
+.card-detail-header,.card-detail-item{display:grid;grid-template-columns:42px minmax(190px,1fr) 86px 86px 86px 78px 78px 78px 190px;gap:8px;align-items:center}
+.card-detail-header{padding:3px 7px 6px;border-bottom:1px solid var(--border);margin-bottom:3px}
+.card-detail-header span{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.card-detail-item{padding:6px 7px;border-bottom:1px solid rgba(42,47,61,.35)}
+.card-detail-item:hover{background:rgba(255,255,255,.025)}
+.card-thumb{width:38px;height:38px;object-fit:contain;background:var(--bg3);border:1px solid var(--border)}
+.card-name{font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-name a{color:var(--text);text-decoration:none}.card-name a:hover{color:var(--accent2)}
+.card-meta{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:2px}
+.card-count{font-family:var(--mono);font-size:11px;color:var(--text)}
+.card-count.ok{color:var(--accent)}.card-count.warn{color:var(--warn)}
+.card-loading,.card-error,.card-empty{font-family:var(--mono);font-size:11px;color:var(--muted);padding:10px 0}
+.card-error{color:var(--danger)}
+.price-chart{width:180px;height:54px;display:block}
+.chart-bar{fill:rgba(90,96,112,.32)}
+.chart-line{fill:none;stroke:var(--accent2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chart-dot{fill:var(--accent2)}
+.chart-empty{font-family:var(--mono);font-size:10px;color:var(--muted)}
 
 /* Empty state */
 .empty-state{text-align:center;padding:60px 24px;color:var(--muted)}
@@ -154,6 +229,7 @@ tr.new-item{animation:newrow 2s ease-out forwards}
   <div class="scanner-btns">
     <button class="btn btn-start" id="btn-start" onclick="startScanner()">▶ Старт</button>
     <button class="btn btn-stop"  id="btn-stop"  onclick="stopScanner()" disabled>■ Стоп</button>
+    <button class="btn btn-refresh" id="btn-refresh-roi" onclick="refreshRoi()">↻ ROI</button>
     <button class="btn btn-clear" id="btn-clear" onclick="clearData()">✕ Очистить</button>
   </div>
 </div>
@@ -161,6 +237,10 @@ tr.new-item{animation:newrow 2s ease-out forwards}
 
 <!-- Controls -->
 <div class="controls">
+  <div class="filter-group">
+    <span class="filter-label">Поиск</span>
+    <input type="search" id="list-search" class="list-search" placeholder="в найденных" oninput="scheduleListSearch()">
+  </div>
   <div class="filter-group">
     <span class="filter-label">Тип</span>
     <select id="filter-type" onchange="loadData()">
@@ -170,25 +250,39 @@ tr.new-item{animation:newrow 2s ease-out forwards}
     </select>
   </div>
   <div class="filter-group">
+    <button class="btn btn-filter" id="btn-nsfw" onclick="toggleNsfwFilter()" aria-pressed="false">18+ NSFW</button>
+  </div>
+  <div class="filter-group">
     <span class="filter-label">Сортировка</span>
     <select id="sort-by" onchange="loadData()">
       <option value="roi">ROI %</option>
+      <option value="instant_roi">ROI сразу</option>
       <option value="card_income">Доход с карт</option>
       <option value="price">Цена ↑</option>
       <option value="discount">Скидка %</option>
       <option value="card_count">Карточек</option>
+      <option value="name">Название</option>
     </select>
   </div>
   <div class="filter-group">
     <span class="filter-label">Мин. ROI</span>
-    <input type="range" id="min-roi" min="0" max="100" step="5" value="0" oninput="document.getElementById('roi-lbl').textContent=this.value+'%';loadData()">
+    <input type="range" id="min-roi" min="0" max="100" step="5" value="0" oninput="document.getElementById('roi-lbl').textContent=this.value+'%';scheduleLoadData()">
     <span class="fval" id="roi-lbl">0%</span>
   </div>
   <div class="filter-group">
-    <span class="filter-label">Макс. $</span>
-    <input type="range" id="max-price" min="0" max="20" step="0.5" value="20" oninput="document.getElementById('price-lbl').textContent=this.value==20?'любая':'$'+this.value;loadData()">
+    <span class="filter-label">Макс. ₸</span>
+    <input type="range" id="max-price" min="0" max="10000" step="250" value="10000" oninput="document.getElementById('price-lbl').textContent=+this.value>=PRICE_ANY?'любая':money(this.value);scheduleLoadData()">
     <span class="fval" id="price-lbl">любая</span>
   </div>
+</div>
+
+<div class="lookup-panel">
+  <div class="lookup-form">
+    <span class="filter-label">Проверить Steam</span>
+    <input type="search" id="lookup-query" class="lookup-input" placeholder="Название, appid или ссылка" onkeydown="if(event.key==='Enter') lookupGame()">
+    <button class="btn btn-lookup" id="btn-lookup" onclick="lookupGame()">ROI</button>
+  </div>
+  <div id="lookup-result" class="lookup-result"></div>
 </div>
 
 <!-- Stats -->
@@ -211,11 +305,13 @@ tr.new-item{animation:newrow 2s ease-out forwards}
     <thead>
       <tr>
         <th onclick="setSortBy('name')">Игра <span class="sa">↕</span></th>
+        <th>Статус</th>
         <th>Тип</th>
         <th onclick="setSortBy('price')">Цена <span class="sa">↕</span></th>
         <th onclick="setSortBy('discount')">Скидка <span class="sa">↕</span></th>
         <th onclick="setSortBy('card_count')">Карт <span class="sa">↕</span></th>
         <th>Ср. цена</th>
+        <th>Продаж</th>
         <th onclick="setSortBy('card_income')">Доход <span class="sa">↕</span></th>
         <th onclick="setSortBy('roi')" class="active">ROI % <span class="sa">↓</span></th>
       </tr>
@@ -228,11 +324,42 @@ tr.new-item{animation:newrow 2s ease-out forwards}
 let allItems = [];
 let scannerRunning = false;
 let sse = null;
+let pricingPollTimer = null;
 let newItemsBuffer = [];
 let renderTimer = null;
+let openCardAppid = null;
+let cardDetailsByAppid = {};
+let cardDetailsLoading = {};
+let nsfwOnly = false;
+let lookupItem = null;
+let lookupMessage = '';
+let lookupCached = false;
+let lookupCardsOpen = false;
+let loadDataSeq = 0;
+let loadDataTimer = null;
+let listSearchTimer = null;
+let tableRenderDeferred = false;
+let currentPricingModel = 0;
+const PRICE_ANY = 10000;
+const PRICING_SILENCE_WARN_SECONDS = 6 * 3600;
+const USER_STATUS_META = {
+  '': {label: '—', cls: ''},
+  owned: {label: 'Купил', cls: 'owned'},
+  want: {label: 'Хочу', cls: 'want'},
+  skip: {label: 'Не хочу', cls: 'skip'}
+};
+
+function money(value, digits = 0) {
+  const n = Number(value) || 0;
+  return n.toLocaleString('ru-RU', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  }) + ' ₸';
+}
 
 // ---- SSE ----
 function connectSSE() {
+  if (sse && sse.readyState !== EventSource.CLOSED) return;
   if (sse) sse.close();
   sse = new EventSource('/api/events');
   sse.onmessage = e => {
@@ -240,6 +367,10 @@ function connectSSE() {
     handleEvent(msg);
   };
   sse.onerror = () => {
+    if (sse) {
+      sse.close();
+      sse = null;
+    }
     setTimeout(connectSSE, 3000);
   };
 }
@@ -257,10 +388,28 @@ function handleEvent(msg) {
     case 'bundle_found':
       onNewItem(msg.item);
       break;
+    case 'game_updated':
+      onUpdatedItem(msg.item);
+      break;
+    case 'pricing_status':
+      updatePricingBar(msg);
+      break;
+    case 'data_changed':
+      // Many games changed at once (game price refresh, "↻ ROI" reset).
+      scheduleLoadData();
+      loadStats();
+      break;
+    case 'resync':
+      // The server dropped events this tab could not keep up with: reload state.
+      scheduleLoadData();
+      loadStats();
+      refreshPricingStatus(false);
+      break;
     case 'done':
       setScannerUI(false);
       loadData();
       loadStats();
+      refreshPricingStatus(true);
       break;
     case 'error':
       setScannerUI(false);
@@ -268,6 +417,15 @@ function handleEvent(msg) {
       document.getElementById('scan-dot').className = 'scan-indicator error';
       break;
   }
+}
+
+function onUpdatedItem(item) {
+  if (!item) return;
+  const idx = allItems.findIndex(g => Number(g.appid || 0) === Number(item.appid || 0) && g.type === item.type);
+  if (idx >= 0) allItems[idx] = {...allItems[idx], ...item};
+  else allItems.push(item);
+  renderTable(filterSort(allItems));
+  loadStats();
 }
 
 function onNewItem(item) {
@@ -304,11 +462,11 @@ function flushNewItems() {
 
 // ---- Scanner controls ----
 async function startScanner() {
+  connectSSE();
   const r = await fetch('/api/scanner/start', {method:'POST'});
   const d = await r.json();
   if (d.ok) {
     setScannerUI(true);
-    connectSSE();
   }
 }
 
@@ -320,18 +478,50 @@ async function stopScanner() {
 
 async function clearData() {
   if (scannerRunning) { alert('Сначала остановите сканер'); return; }
-  if (!confirm('Очистить все данные?')) return;
-  await fetch('/api/scanner/clear', {method:'POST'});
+  if (!confirm('Очистить найденные игры? Статусы «Купил / Хочу / Не хочу» сохранятся и вернутся, когда игра найдётся снова.')) return;
+  const r = await fetch('/api/scanner/clear', {method:'POST'});
+  const res = await r.json().catch(() => ({}));
+  if (!r.ok || res.ok === false) { alert('Не удалось очистить: сначала остановите сканер'); return; }
   allItems = [];
+  openCardAppid = null;
+  cardDetailsByAppid = {};
+  cardDetailsLoading = {};
   renderTable([]);
   loadStats();
-  document.getElementById('scan-current').textContent = 'База очищена';
+  const kept = Number(res.kept_statuses || 0);
+  document.getElementById('scan-current').textContent = kept ? `База очищена, статусов сохранено: ${kept}` : 'База очищена';
+}
+
+async function refreshRoi() {
+  if (scannerRunning) { alert('Сначала остановите сканер'); return; }
+  if (!confirm('Обновить ROI для всех найденных игр? Старые значения будут заменены после пересчёта.')) return;
+
+  const btn = document.getElementById('btn-refresh-roi');
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/pricing/refresh', {method:'POST'});
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.msg || 'Не удалось обновить ROI');
+    if (!d.queued) {
+      alert('Нет найденных игр для обновления ROI');
+      return;
+    }
+    document.getElementById('scan-current').textContent = `ROI поставлен в очередь: ${d.queued}`;
+    await loadData();
+    await loadStats();
+    await refreshPricingStatus(false);
+  } catch (e) {
+    alert(e.message || 'Не удалось обновить ROI');
+  } finally {
+    btn.disabled = scannerRunning;
+  }
 }
 
 function setScannerUI(running) {
   scannerRunning = running;
   document.getElementById('btn-start').disabled = running;
   document.getElementById('btn-stop').disabled  = !running;
+  document.getElementById('btn-refresh-roi').disabled = running;
   document.getElementById('btn-clear').disabled = running;
   const dot  = document.getElementById('scan-dot');
   const bar  = document.getElementById('prog-bar');
@@ -360,16 +550,107 @@ function updateScanBar(msg) {
   }
 }
 
+function updatePricingBar(state) {
+  if (!state || scannerRunning) return;
+
+  const queue = Number(state.queue || 0);
+  const status = state.status || 'idle';
+  const dot = document.getElementById('scan-dot');
+  const phase = document.getElementById('scan-phase');
+  const current = document.getElementById('scan-current');
+  const counters = document.getElementById('scan-counters');
+
+  if (status === 'prices') {
+    dot.className = 'scan-indicator active';
+    phase.textContent = 'цены';
+    counters.textContent = queue ? `в очереди: ${queue}` : '';
+    current.textContent = `Обновляю цены игр в Steam${state.current ? ` (всего: ${state.current})` : ''}…`;
+    return;
+  }
+
+  // Attempts keep failing for hours: Steam is down or changed its Market API again.
+  const lastTry = Number(state.last_attempt_at || 0);
+  const lastOk = Number(state.last_success_at || 0);
+  if (lastTry && lastOk && lastTry - lastOk >= PRICING_SILENCE_WARN_SECONDS && status !== 'pricing') {
+    dot.className = 'scan-indicator error';
+    phase.textContent = 'цены';
+    counters.textContent = queue ? `в очереди: ${queue}` : '';
+    current.textContent = `⚠ ${Math.floor((lastTry - lastOk) / 3600)} ч ни одной удачной оценки: Steam Market не отвечает или изменил API`;
+    return;
+  }
+
+  if (!queue && status !== 'pricing' && status !== 'rate_limited') {
+    dot.className = 'scan-indicator';
+    phase.textContent = 'idle';
+    counters.textContent = '';
+    if (!allItems.length) current.textContent = 'Нажмите ▶ Старт для поиска игр';
+    else current.textContent = 'Поиск завершён';
+    return;
+  }
+
+  phase.textContent = 'цены';
+  counters.textContent = queue ? `в очереди: ${queue}` : '';
+
+  if (status === 'pricing') {
+    dot.className = 'scan-indicator active';
+    current.textContent = `Считаю карточки: ${state.current || '...'}`;
+    return;
+  }
+
+  if (status === 'rate_limited') {
+    dot.className = 'scan-indicator error';
+    const until = Number(state.cooldown_until || 0) * 1000;
+    const minutes = until ? Math.max(1, Math.ceil((until - Date.now()) / 60000)) : null;
+    current.textContent = minutes
+      ? `Steam Market rate limit, продолжу примерно через ${minutes} мин.`
+      : 'Steam Market rate limit, расчёт продолжится позже';
+    return;
+  }
+
+  dot.className = 'scan-indicator active';
+  current.textContent = 'Цены считаются в фоне';
+}
+
+async function refreshPricingStatus(refreshData = false) {
+  try {
+    const r = await fetch('/api/pricing/status');
+    const state = await r.json();
+    updatePricingBar(state);
+
+    if (refreshData && !scannerRunning && Number(state.queue || 0) > 0) {
+      await loadData();
+      await loadStats();
+    }
+  } catch (e) {
+    // Next poll/SSE reconnect will recover.
+  }
+}
+
 // ---- Data ----
+function scheduleLoadData(delay = 250) {
+  // Sliders and bulk events fire in bursts; one request per burst is enough.
+  clearTimeout(loadDataTimer);
+  loadDataTimer = setTimeout(loadData, delay);
+}
+
+function scheduleListSearch() {
+  clearTimeout(listSearchTimer);
+  listSearchTimer = setTimeout(() => renderTable(filterSort(allItems)), 150);
+}
+
 async function loadData() {
+  const seq = ++loadDataSeq;
   const type   = document.getElementById('filter-type').value;
   const sort   = document.getElementById('sort-by').value;
   const minRoi = document.getElementById('min-roi').value;
   const maxP   = document.getElementById('max-price').value;
   const r = await fetch(`/api/games?type=${type}&sort=${sort}&min_roi=${minRoi}&max_price=${maxP}`);
   const data = await r.json();
+  // A slower, older response must not overwrite the result of a newer request.
+  if (seq !== loadDataSeq) return;
+  currentPricingModel = Number(data.pricing_model || 0);
   allItems = data.items || [];
-  renderTable(allItems);
+  renderTable(filterSort(allItems));
   if (data.last_updated) {
     const d = new Date(data.last_updated);
     document.getElementById('h-updated').textContent = d.toLocaleString('ru-RU');
@@ -388,18 +669,60 @@ async function loadStats() {
   document.getElementById('s-avg').textContent        = s.avg_roi ? s.avg_roi+'%' : '—';
 }
 
+function normSearch(value) {
+  return String(value || '').toLocaleLowerCase('ru-RU').replace(/\s+/g, ' ').trim();
+}
+
+const NSFW_PATTERNS = [
+  /\bhentai\b/i,
+  /\badult\s+(only|content)\b/i,
+  /\bsexual(\s+content)?\b/i,
+  /\bnudity\b|\bnude\b|\bnaked\b/i,
+  /\berotic(a)?\b/i,
+  /\bporn\w*\b|\bxxx\b/i,
+  /\bsex\b/i,
+  /\becchi\b|\blewd\b/i,
+  /\bfetish\b|\bbdsm\b/i,
+  /\buncensored\b/i,
+  /(^|\D)18\s*\+/i,
+  /\bgeneral\s+mature\s+content\b/i
+];
+
+function isNsfwItem(item) {
+  if (!item) return false;
+  if (item.nsfw === true) return true;
+  const childText = (item.games || []).map(g => `${g.name || ''} ${g.nsfw_reason || ''}`).join(' ');
+  const text = `${item.name || ''} ${item.nsfw_reason || ''} ${childText}`;
+  return NSFW_PATTERNS.some(pattern => pattern.test(text));
+}
+
+function toggleNsfwFilter() {
+  nsfwOnly = !nsfwOnly;
+  const btn = document.getElementById('btn-nsfw');
+  btn.classList.toggle('active', nsfwOnly);
+  btn.setAttribute('aria-pressed', nsfwOnly ? 'true' : 'false');
+  renderTable(filterSort(allItems));
+}
+
 function filterSort(items) {
   const sort   = document.getElementById('sort-by').value;
   const minRoi = +document.getElementById('min-roi').value;
   const maxP   = +document.getElementById('max-price').value;
   const type   = document.getElementById('filter-type').value;
+  const query  = normSearch(document.getElementById('list-search').value);
   let out = items.filter(g =>
     (type==='all' || g.type===type.replace('s','')) &&
     (g.roi||0) >= minRoi &&
-    (maxP>=20 || (g.price||999) <= maxP)
+    (maxP>=PRICE_ANY || (g.price||999999) <= maxP) &&
+    (!nsfwOnly || isNsfwItem(g)) &&
+    (!query || normSearch(`${g.name||''} ${g.appid||''}`).includes(query))
   );
-  const rev = !['name','price'].includes(sort);
-  out.sort((a,b) => rev ? (b[sort]||0)-(a[sort]||0) : (a[sort]||0)-(b[sort]||0));
+  if (sort === 'name') {
+    out.sort((a,b) => String(a.name||'').localeCompare(String(b.name||''), 'ru', {sensitivity:'base'}));
+  } else {
+    const rev = sort !== 'price';
+    out.sort((a,b) => rev ? (b[sort]||0)-(a[sort]||0) : (a[sort]||0)-(b[sort]||0));
+  }
   return out;
 }
 
@@ -407,9 +730,239 @@ function filterSort(items) {
 function rcls(roi){ return roi>=80?'high':roi>=40?'mid':'low'; }
 function bcls(roi){ return roi>=80?'':roi>=40?'warn':'danger'; }
 
-function roiCell(roi) {
+function roiCell(roi, outdated = false, instant = null) {
   const bw = Math.min(roi,100);
-  return `<div class="roi-cell"><div class="roi-bar-wrap"><div class="roi-bar-fill ${bcls(roi)}" style="width:${bw}%"></div></div><span class="roi-num ${rcls(roi)}">${roi.toFixed(1)}%</span></div>`;
+  const cls = outdated ? 'roi-cell roi-outdated' : 'roi-cell';
+  const title = outdated ? ' title="Старая оценка: посчитана прежним способом, пересчитывается в фоне"' : '';
+  const now = instant === null ? '' :
+    `<span class="roi-instant" title="Если сразу продать все выпавшие карточки по лучшим запросам на покупку">сразу ${instant.toFixed(1)}%</span>`;
+  return `<div class="${cls}"${title}><div class="roi-bar-wrap"><div class="roi-bar-fill ${bcls(roi)}" style="width:${bw}%"></div></div><div class="roi-vals"><span class="roi-num ${rcls(roi)}">${roi.toFixed(1)}%</span>${now}</div></div>`;
+}
+
+function isPricingPending(item) {
+  return item && item.type === 'game' && ['pending','pricing','rate_limited','error'].includes(item.pricing_status || '');
+}
+
+function pricingStatusText(item) {
+  const status = item ? item.pricing_status : '';
+  if (status === 'pricing') return 'счит.';
+  if (status === 'rate_limited') return 'лимит';
+  if (status === 'error') return 'ошибка';
+  return 'ждёт';
+}
+
+function roiCellForItem(item) {
+  if (isPricingPending(item)) {
+    return `<div class="roi-cell"><div class="roi-bar-wrap"><div class="roi-bar-fill danger" style="width:0%"></div></div><span class="roi-num low">—</span></div>`;
+  }
+  const instant = item.instant_roi === null || item.instant_roi === undefined ? null : Number(item.instant_roi);
+  return roiCell(Number(item.roi || 0), isOutdatedEstimate(item), instant);
+}
+
+function isOutdatedEstimate(item) {
+  return !!(item && item.type === 'game' && currentPricingModel && Number(item.pricing_model || 1) < currentPricingModel);
+}
+
+function moneyForItem(value, item, digits = 2) {
+  return isPricingPending(item) && !Number(value || 0) ? '—' : money(value || 0, digits);
+}
+
+function normalizedUserStatus(status) {
+  return Object.prototype.hasOwnProperty.call(USER_STATUS_META, status) ? status : '';
+}
+
+function userStatusSelect(item) {
+  if (!item || item.type !== 'game') return '<span class="mono" style="color:var(--muted)">—</span>';
+  const status = normalizedUserStatus(item.user_status || '');
+  const cls = USER_STATUS_META[status].cls ? ` status-${USER_STATUS_META[status].cls}` : '';
+  const options = Object.entries(USER_STATUS_META).map(([value, meta]) => (
+    `<option value="${value}"${value === status ? ' selected' : ''}>${meta.label}</option>`
+  )).join('');
+  return `<select class="status-select${cls}" onclick="event.stopPropagation()" onchange="setUserStatus(event, ${Number(item.appid || 0)}, this.value)">${options}</select>`;
+}
+
+async function setUserStatus(event, appid, status) {
+  event.stopPropagation();
+  // Leave the select so the table may re-render (renders wait while it has focus).
+  if (event.target && event.target.blur) event.target.blur();
+  const prev = allItems.find(g => Number(g.appid || 0) === Number(appid || 0) && g.type === 'game');
+  const oldStatus = prev ? (prev.user_status || '') : '';
+  if (prev) prev.user_status = normalizedUserStatus(status);
+  renderTable(filterSort(allItems));
+  try {
+    const r = await fetch(`/api/games/${appid}/status`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({user_status: normalizedUserStatus(status)})
+    });
+    const data = await r.json();
+    if (!r.ok || !data.ok) throw new Error(data.message || 'status update failed');
+    onUpdatedItem(data.item);
+  } catch (e) {
+    if (prev) prev.user_status = oldStatus;
+    renderTable(filterSort(allItems));
+    alert('Не удалось сохранить статус игры.');
+  }
+}
+
+function liquidityCell(item) {
+  if (isPricingPending(item)) {
+    return `<span class="mono liq-num">${pricingStatusText(item)}</span>`;
+  }
+  const volume = Number(item.avg_volume || 0);
+  const cls = item.liquid ? 'liq-num ok' : 'liq-num';
+  return `<span class="mono ${cls}">${volume ? volume.toFixed(1) : '—'}</span>`;
+}
+
+function countText(value) {
+  const n = Number(value || 0);
+  return n ? n.toLocaleString('ru-RU') : '—';
+}
+
+function renderPriceChart(points) {
+  const clean = (points || [])
+    .filter(p => Number(p.price) > 0)
+    .slice(-80);
+  if (clean.length < 2) return '<span class="chart-empty">нет истории</span>';
+
+  const w = 180, h = 54, pad = 5;
+  const prices = clean.map(p => Number(p.price));
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  const range = max - min || 1;
+  const maxVolume = Math.max(...clean.map(p => Number(p.volume) || 0), 1);
+  const step = (w - pad * 2) / (clean.length - 1);
+  const barWidth = Math.max(1, Math.min(4, step * .55));
+
+  const xy = (p, i) => {
+    const x = pad + i * step;
+    const y = h - pad - ((Number(p.price) - min) / range) * (h - pad * 2);
+    return [x.toFixed(1), y.toFixed(1)];
+  };
+  const path = clean.map((p, i) => {
+    const [x, y] = xy(p, i);
+    return `${i ? 'L' : 'M'}${x} ${y}`;
+  }).join(' ');
+  const bars = clean.map((p, i) => {
+    const x = pad + i * step - barWidth / 2;
+    const bh = Math.max(1, ((Number(p.volume) || 0) / maxVolume) * 16);
+    return `<rect class="chart-bar" x="${x.toFixed(1)}" y="${(h-pad-bh).toFixed(1)}" width="${barWidth.toFixed(1)}" height="${bh.toFixed(1)}"></rect>`;
+  }).join('');
+  const last = xy(clean[clean.length - 1], clean.length - 1);
+  const title = `${money(min, 2)} - ${money(max, 2)}`;
+  return `<svg class="price-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="График цены"><title>${esc(title)}</title>${bars}<path class="chart-line" d="${path}"></path><circle class="chart-dot" cx="${last[0]}" cy="${last[1]}" r="2.5"></circle></svg>`;
+}
+
+function renderCardDetailsContent(item) {
+  const appid = Number(item.appid || 0);
+  if (cardDetailsLoading[appid]) {
+    return '<div class="card-loading">Загружаю карточки, продажи и запросы...</div>';
+  }
+
+  const data = cardDetailsByAppid[appid];
+  if (!data) {
+    return '<div class="card-loading">Загружаю карточки, продажи и запросы...</div>';
+  }
+  if (!data.ok) {
+    return `<div class="card-error">${esc(data.message || 'Не удалось загрузить карточки.')}</div>`;
+  }
+  const cards = data.cards || [];
+  if (!cards.length) {
+    return '<div class="card-empty">Карточки Steam для этой игры не найдены.</div>';
+  }
+
+  const sales = cards.reduce((sum, c) => sum + (Number(c.volume_30d) || 0), 0);
+  const requests = cards.reduce((sum, c) => sum + (Number(c.buy_order_count) || 0), 0);
+  const listings = cards.reduce((sum, c) => sum + (Number(c.sell_order_count) || 0), 0);
+  const fetched = data.fetched_at ? new Date(data.fetched_at).toLocaleTimeString('ru-RU') : '—';
+  const top = `<div class="card-details-top">
+    <div class="card-summary-item"><span class="card-summary-label">Карт</span><span class="card-summary-val" style="color:var(--accent2)">${data.card_count || cards.length}</span></div>
+    <div class="card-summary-item"><span class="card-summary-label">Продаж 30д</span><span class="card-summary-val" style="color:var(--accent)">${countText(sales)}</span></div>
+    <div class="card-summary-item"><span class="card-summary-label">Запросов</span><span class="card-summary-val">${countText(requests)}</span></div>
+    <div class="card-summary-item"><span class="card-summary-label">Листингов</span><span class="card-summary-val">${countText(listings)}</span></div>
+    <div class="card-summary-item"><span class="card-summary-label">Обновлено</span><span class="card-summary-val" style="color:var(--muted)">${fetched}</span></div>
+    <button class="btn card-refresh" onclick="event.stopPropagation();refreshCardDetails(${appid})">↻ Обновить</button>
+  </div>`;
+  const header = `<div class="card-detail-header"><span></span><span>Карта</span><span>Медиана</span><span title="Самый дорогой запрос на покупку: за столько карту можно продать сразу">Макс. запрос</span><span title="Самый дешёвый лот на продажу">Мин. цена</span><span>Продаж</span><span>Запросов</span><span>Листинг</span><span>График</span></div>`;
+  const rows = cards.map(c => {
+    const img = c.image ? `<img class="card-thumb" src="${c.image}" loading="lazy" onerror="this.style.display='none'">` : '';
+    const url = c.market_url || '#';
+    const source = c.source || (c.has_history ? 'history 30d' : 'overview');
+    const median = Number(c.median_price || 0);
+    const current = Number(c.current_price || 0);
+    const bid = Number(c.highest_buy_order || 0);
+    const salesClass = Number(c.volume_30d || 0) >= 5 ? 'card-count ok' : 'card-count warn';
+    return `<div class="card-detail-item">
+      <div>${img}</div>
+      <div><div class="card-name"><a href="${url}" target="_blank">${esc(c.name)}</a></div><div class="card-meta">${source}</div></div>
+      <span class="mono">${median ? money(median, 2) : '—'}</span>
+      <span class="mono">${bid ? money(bid, 2) : '—'}</span>
+      <span class="mono">${current ? money(current, 2) : '—'}</span>
+      <span class="${salesClass}">${countText(c.volume_30d)}</span>
+      <span class="card-count">${countText(c.buy_order_count)}</span>
+      <span class="card-count">${countText(c.sell_order_count)}</span>
+      <div>${renderPriceChart(c.history)}</div>
+    </div>`;
+  }).join('');
+  return top + `<div class="card-detail-grid">${header}${rows}</div>`;
+}
+
+async function loadCardDetails(appid, refresh = false) {
+  appid = Number(appid || 0);
+  if (!appid) return;
+  cardDetailsLoading[appid] = true;
+  renderTable(filterSort(allItems));
+  if (lookupCardsOpen && lookupItem && Number(lookupItem.appid || 0) === appid) {
+    renderLookupResult(lookupItem, lookupMessage, lookupCached);
+  }
+  try {
+    const r = await fetch(`/api/games/${appid}/cards${refresh ? '?refresh=1' : ''}`);
+    const data = await r.json();
+    if (!r.ok || !data.ok) throw new Error(data.message || 'Не удалось загрузить карточки.');
+    cardDetailsByAppid[appid] = data;
+    if (data.item) {
+      const idx = allItems.findIndex(g => Number(g.appid || 0) === appid);
+      if (idx >= 0) allItems[idx] = {...allItems[idx], ...data.item};
+      if (lookupItem && Number(lookupItem.appid || 0) === appid) {
+        lookupItem = {...lookupItem, ...data.item};
+      }
+    }
+  } catch (e) {
+    cardDetailsByAppid[appid] = {ok:false, message:e.message || 'Не удалось загрузить карточки.'};
+  } finally {
+    delete cardDetailsLoading[appid];
+    if (openCardAppid === appid) renderTable(filterSort(allItems));
+    if (lookupCardsOpen && lookupItem && Number(lookupItem.appid || 0) === appid) {
+      renderLookupResult(lookupItem, lookupMessage, lookupCached);
+    }
+  }
+}
+
+function toggleGameCards(appid) {
+  appid = Number(appid || 0);
+  if (!appid) return;
+  openCardAppid = openCardAppid === appid ? null : appid;
+  renderTable(filterSort(allItems));
+  if (openCardAppid === appid && !cardDetailsByAppid[appid] && !cardDetailsLoading[appid]) {
+    loadCardDetails(appid);
+  }
+}
+
+function refreshCardDetails(appid) {
+  appid = Number(appid || 0);
+  if (!appid) return;
+  delete cardDetailsByAppid[appid];
+  loadCardDetails(appid, true);
+}
+
+function toggleLookupCards(appid) {
+  appid = Number(appid || 0);
+  if (!appid || !lookupItem) return;
+  lookupCardsOpen = !lookupCardsOpen;
+  renderLookupResult(lookupItem, lookupMessage, lookupCached);
+  if (lookupCardsOpen && !cardDetailsByAppid[appid] && !cardDetailsLoading[appid]) {
+    loadCardDetails(appid);
+  }
 }
 
 function renderBundleGames(games) {
@@ -423,18 +976,39 @@ function renderBundleGames(games) {
     <div class="bsum-item"><span class="bsum-label">С карточками</span><span class="bsum-val" style="color:var(--accent2)">${wc.length}</span></div>
     <div class="bsum-item"><span class="bsum-label">Без карточек</span><span class="bsum-val" style="color:var(--muted)">${nc.length}</span></div>
     <div class="bsum-item"><span class="bsum-label">Всего карт</span><span class="bsum-val" style="color:var(--accent2)">${tc}</span></div>
-    <div class="bsum-item"><span class="bsum-label">Доход с карт</span><span class="bsum-val" style="color:var(--accent)">$${inc.toFixed(3)}</span></div>
+    <div class="bsum-item"><span class="bsum-label">Доход с карт</span><span class="bsum-val" style="color:var(--accent)">${money(inc, 2)}</span></div>
   </div>`;
-  const header = `<div class="bg-header"><span></span><span>Игра</span><span>Карт</span><span>Ср. цена</span><span>Доход</span><span>ROI</span></div>`;
+  const header = `<div class="bg-header"><span></span><span>Игра</span><span>Карт</span><span>Ср. цена</span><span>Продаж</span><span>Доход</span><span>ROI</span></div>`;
   const rows = games.map(g => {
     const img = `<img class="bg-thumb" src="${g.image}" loading="lazy" onerror="this.style.display='none'">`;
-    if (!g.card_count) return `<div class="bg-item no-cards">${img}<div class="bg-name"><a href="${g.url}" target="_blank">${esc(g.name)}</a></div><span class="bg-no-cards">нет карт</span><span></span><span></span><span></span></div>`;
-    return `<div class="bg-item">${img}<div class="bg-name"><a href="${g.url}" target="_blank">${esc(g.name)}</a></div><span class="bg-cards">${g.card_count}</span><span class="mono" style="font-size:11px">$${(g.avg_card_price||0).toFixed(3)}</span><span class="bg-income">$${(g.card_income||0).toFixed(3)}</span><span class="bg-roi ${rcls(g.roi||0)}">${(g.roi||0).toFixed(1)}%</span></div>`;
+    const nsfwBadge = isNsfwItem(g) ? ` <span class="nsfw-tag" title="${esc(g.nsfw_reason || 'NSFW')}">18+</span>` : '';
+    if (!g.card_count) return `<div class="bg-item no-cards">${img}<div class="bg-name"><a href="${g.url}" target="_blank">${esc(g.name)}</a>${nsfwBadge}</div><span class="bg-no-cards">нет карт</span><span></span><span></span><span></span><span></span></div>`;
+    return `<div class="bg-item">${img}<div class="bg-name"><a href="${g.url}" target="_blank">${esc(g.name)}</a>${nsfwBadge}</div><span class="bg-cards">${g.card_count}</span><span class="mono" style="font-size:11px">${money(g.avg_card_price||0, 2)}</span>${liquidityCell(g)}<span class="bg-income">${money(g.card_income||0, 2)}</span><span class="bg-roi ${rcls(g.roi||0)}">${(g.roi||0).toFixed(1)}%</span></div>`;
   }).join('');
   return summary + header + `<div class="bundle-game-list">${rows}</div>`;
 }
 
+function isStatusSelectActive() {
+  const el = document.activeElement;
+  return !!(el && el.classList && el.classList.contains('status-select') && document.getElementById('tbody').contains(el));
+}
+
+// Live updates arrive every few seconds; rebuilding the rows would close a status
+// dropdown the user is choosing from. Such renders wait until the select loses
+// focus and then draw the latest state, so no update is lost.
+document.addEventListener('focusout', e => {
+  if (!tableRenderDeferred || !e.target.classList || !e.target.classList.contains('status-select')) return;
+  setTimeout(() => {
+    if (tableRenderDeferred && !isStatusSelectActive()) renderTable(filterSort(allItems));
+  }, 0);
+});
+
 function renderTable(items, highlightNew = false) {
+  if (isStatusSelectActive()) {
+    tableRenderDeferred = true;
+    return;
+  }
+  tableRenderDeferred = false;
   const tbody = document.getElementById('tbody');
   const table = document.getElementById('games-table');
   const empty = document.getElementById('empty-state');
@@ -442,14 +1016,16 @@ function renderTable(items, highlightNew = false) {
   if (!items||!items.length) {
     table.style.display='none'; empty.style.display='block';
     document.getElementById('s-total').textContent='0';
+    document.getElementById('s-top').textContent='—';
     return;
   }
   empty.style.display='none'; table.style.display='table';
 
-  const topRoi = Math.max(...items.map(g=>g.roi||0));
+  const completedItems = items.filter(g => !isPricingPending(g));
+  const topRoi = completedItems.length ? Math.max(...completedItems.map(g=>g.roi||0)) : 0;
   document.getElementById('s-total').textContent = items.length;
-  document.getElementById('s-profitable').textContent = items.filter(g=>(g.roi||0)>=90).length;
-  const avg = items.reduce((s,g)=>s+(g.roi||0),0)/items.length;
+  document.getElementById('s-profitable').textContent = completedItems.filter(g=>(g.roi||0)>=90).length;
+  const avg = completedItems.length ? completedItems.reduce((s,g)=>s+(g.roi||0),0)/completedItems.length : 0;
   document.getElementById('s-avg').textContent = avg.toFixed(1)+'%';
   document.getElementById('s-top').textContent = topRoi.toFixed(1)+'%';
 
@@ -457,16 +1033,23 @@ function renderTable(items, highlightNew = false) {
   items.forEach((g,idx) => {
     const roi = g.roi||0;
     const isBundle = g.type==='bundle';
+    const isGameOpen = !isBundle && openCardAppid === Number(g.appid || 0);
     const arrow = isBundle ? `<span class="expand-arrow">▶</span>` : '';
     const img = g.image ? `<img class="game-thumb" src="${g.image}" loading="lazy" onerror="this.style.display='none'">` : '';
     const disc = g.discount ? `<span class="mono disc-num">-${g.discount}%</span>` : `<span class="mono" style="color:var(--muted)">—</span>`;
     const gc = isBundle&&g.game_count ? `<span style="font-size:10px;color:var(--muted);margin-left:5px;font-family:var(--mono)">${g.game_count} игр</span>` : '';
+    const nsfwBadge = isNsfwItem(g) ? `<div><span class="nsfw-tag" title="${esc(g.nsfw_reason || 'NSFW')}">18+</span></div>` : '';
     const nameCell = isBundle
-      ? `<span class="game-name">${esc(g.name)}</span>${gc}`
-      : `<a class="game-link" href="${g.url||'#'}" target="_blank"><span class="game-name">${esc(g.name)}</span></a>`;
+      ? `<span class="game-name">${esc(g.name)}</span>${gc}${nsfwBadge}`
+      : `<a class="game-link" href="${g.url||'#'}" target="_blank" onclick="event.stopPropagation()"><span class="game-name">${esc(g.name)}</span></a>${nsfwBadge}`;
 
-    html += `<tr class="${isBundle?'bundle-row':''}" ${isBundle?`onclick="toggleBundle(${idx},this)"`:''}><td><div class="game-info">${arrow}${img}<div>${nameCell}</div></div></td><td><span class="badge badge-${g.type}">${isBundle?'Бандл':'Игра'}</span></td><td><span class="mono price-num">$${(g.price||0).toFixed(2)}</span></td><td>${disc}</td><td><span class="mono cards-num">${g.card_count||'—'}</span></td><td><span class="mono">$${(g.avg_card_price||0).toFixed(3)}</span></td><td><span class="mono income-num">$${(g.card_income||0).toFixed(3)}</span></td><td>${roiCell(roi)}</td></tr>`;
-    if (isBundle) html += `<tr class="bundle-games-row" id="bex-${idx}"><td colspan="8"><div class="bundle-games-inner">${renderBundleGames(g.games)}</div></td></tr>`;
+    const userStatus = isBundle ? '' : normalizedUserStatus(g.user_status || '');
+    const userStatusClass = userStatus ? ` user-status-${USER_STATUS_META[userStatus].cls}` : '';
+    const rowClass = isBundle ? 'bundle-row' : `game-row${isGameOpen ? ' open' : ''}${userStatusClass}`;
+    const rowClick = isBundle ? `onclick="toggleBundle(${idx},this)"` : `onclick="toggleGameCards(${Number(g.appid || 0)})"`;
+    html += `<tr class="${rowClass}" ${rowClick}><td><div class="game-info">${arrow}${img}<div>${nameCell}</div></div></td><td>${userStatusSelect(g)}</td><td><span class="badge badge-${g.type}">${isBundle?'Бандл':'Игра'}</span></td><td><span class="mono price-num">${money(g.price||0)}</span></td><td>${disc}</td><td><span class="mono cards-num">${g.card_count||'—'}</span></td><td><span class="mono">${moneyForItem(g.avg_card_price||0, g, 2)}</span></td><td>${liquidityCell(g)}</td><td><span class="mono income-num">${moneyForItem(g.card_income||0, g, 2)}</span></td><td>${roiCellForItem(g)}</td></tr>`;
+    if (isBundle) html += `<tr class="bundle-games-row" id="bex-${idx}"><td colspan="10"><div class="bundle-games-inner">${renderBundleGames(g.games)}</div></td></tr>`;
+    else html += `<tr class="card-details-row${isGameOpen ? ' open' : ''}" id="cards-${g.appid}"><td colspan="10"><div class="card-details-inner">${isGameOpen ? renderCardDetailsContent(g) : ''}</div></td></tr>`;
   });
   tbody.innerHTML = html;
 }
@@ -485,8 +1068,91 @@ function esc(s) {
   return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+async function lookupGame() {
+  const input = document.getElementById('lookup-query');
+  const btn = document.getElementById('btn-lookup');
+  const query = input.value.trim();
+  if (!query) {
+    showLookupMessage('Введите название игры, appid или ссылку Steam.', true);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '...';
+  lookupItem = null;
+  lookupMessage = '';
+  lookupCached = false;
+  lookupCardsOpen = false;
+  showLookupMessage('Проверяю Steam и карточки...', false);
+
+  try {
+    const r = await fetch('/api/lookup', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({query})
+    });
+    const data = await r.json();
+    if (!r.ok || !data.ok) {
+      showLookupMessage(data.message || 'Не удалось проверить игру.', true);
+      return;
+    }
+    lookupItem = data.item;
+    lookupMessage = data.message || '';
+    lookupCached = Boolean(data.cached);
+    lookupCardsOpen = false;
+    renderLookupResult(lookupItem, lookupMessage, lookupCached);
+  } catch (e) {
+    showLookupMessage('Ошибка запроса. Сканер продолжает работать, попробуйте ещё раз.', true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'ROI';
+  }
+}
+
+function showLookupMessage(message, isError) {
+  const result = document.getElementById('lookup-result');
+  if (isError) {
+    lookupItem = null;
+    lookupMessage = '';
+    lookupCached = false;
+    lookupCardsOpen = false;
+  }
+  result.className = 'lookup-result ' + (isError ? 'error' : 'show');
+  result.textContent = message;
+}
+
+function renderLookupResult(item, message, cached) {
+  const result = document.getElementById('lookup-result');
+  const img = item.image ? `<img class="game-thumb" src="${item.image}" loading="lazy" onerror="this.style.display='none'">` : '';
+  const source = cached ? 'из списка' : 'Steam';
+  const nsfwBadge = isNsfwItem(item) ? `<span class="nsfw-tag" title="${esc(item.nsfw_reason || 'NSFW')}">18+</span>` : '';
+  const appid = Number(item.appid || 0);
+  const details = lookupCardsOpen ? `<div class="lookup-card-details">${renderCardDetailsContent(item)}</div>` : '';
+  const detailsBtnText = lookupCardsOpen ? 'Скрыть карты' : 'Карточки';
+  result.className = 'lookup-result show';
+  result.innerHTML = `<div class="lookup-card">
+    ${img}
+    <div class="lookup-main">
+      <div class="lookup-name"><a href="${item.url}" target="_blank">${esc(item.name)}</a></div>
+      ${nsfwBadge}
+      <span class="lookup-source">${source}</span>
+      <div class="lookup-msg">${esc(message||'')}</div>
+    </div>
+    <div class="lookup-metrics">
+      <div class="lookup-metric"><span>Цена</span><span>${money(item.price||0)}</span></div>
+      <div class="lookup-metric"><span>Карт</span><span>${item.card_count||0}</span></div>
+      <div class="lookup-metric"><span>Продаж</span><span>${isPricingPending(item) ? pricingStatusText(item) : item.avg_volume ? item.avg_volume.toFixed(1) : '—'}</span></div>
+      <div class="lookup-metric"><span>Доход</span><span>${moneyForItem(item.card_income||0, item, 2)}</span></div>
+      ${roiCellForItem(item)}
+      <button class="btn btn-lookup" onclick="toggleLookupCards(${appid})">${detailsBtnText}</button>
+    </div>
+    ${details}
+  </div>`;
+}
+
 // ---- Init ----
 async function init() {
+  connectSSE();
   await loadData();
   await loadStats();
   // Check if scanner is already running
@@ -497,6 +1163,11 @@ async function init() {
     connectSSE();
     document.getElementById('scan-current').textContent = s.current || '...';
     document.getElementById('s-checked').textContent = s.checked;
+  } else {
+    updatePricingBar(s.pricing);
+  }
+  if (!pricingPollTimer) {
+    pricingPollTimer = setInterval(() => refreshPricingStatus(true), 15000);
   }
 }
 
